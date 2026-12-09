@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import MotionShell from "@/components/MotionShell";
 
 const PitstopMap = dynamic(() => import("@/components/PitstopMap"), {
   ssr: false,
@@ -125,7 +126,8 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
+      <MotionShell />
       <header className="sticky top-0 z-30 border-b border-[#cdd9d6] bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <div className="flex items-baseline gap-2 min-w-0">
@@ -161,8 +163,13 @@ export default function Home() {
             <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0f766e]">
               NYC Street Utility Directory
             </div>
-            <h1 className="dk-display text-4xl font-semibold text-[#132220] sm:text-5xl">
-              Nearest open bathrooms &amp; free Wi-Fi.
+            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[#132220] sm:text-5xl">
+              <span className="line-mask">
+                <span className="reveal-item">Nearest open bathrooms</span>
+              </span>
+              <span className="line-mask">
+                <span className="reveal-item">&amp; free Wi-Fi.</span>
+              </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[#526663]">
               Live NYC Parks &amp; civic restrooms scored out of 10 for staffing, maintenance, and
@@ -189,6 +196,7 @@ export default function Home() {
               <button
                 type="submit"
                 disabled={loading}
+                data-magnetic="0.28"
                 className="shrink-0 rounded-lg bg-[#0f766e] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:opacity-90 disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Find"}
