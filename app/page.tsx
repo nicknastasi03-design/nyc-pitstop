@@ -1,6 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+
+const PitstopMap = dynamic(() => import("@/components/PitstopMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[340px] w-full animate-pulse rounded-xl border border-[#cdd9d6] bg-[#e6efec]" />
+  ),
+});
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -60,6 +68,7 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"restrooms" | "open" | "kiosks">("restrooms");
   const [sortBy, setSortBy] = useState<"closest" | "safest">("closest");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<PitstopData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -230,6 +239,12 @@ export default function Home() {
 
         {data && (
           <section aria-live="polite" aria-busy={loading} className="space-y-4">
+            <PitstopMap
+              center={{ lat: data.location.lat, lng: data.location.lng }}
+              items={filter === "kiosks" ? kiosks : restrooms}
+              selectedId={selectedId}
+              onSelect={(id) => setSelectedId(id)}
+            />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs text-[#526663]">
                 Within 1.5 km of <strong className="text-[#132220]">{data.location.label}</strong>
@@ -290,7 +305,13 @@ export default function Home() {
                     const isOpen = r.status.toLowerCase().includes("open");
                     const walkMin = Math.max(1, Math.round(r.distMeters / 80));
                     return (
-                      <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                      <div
+                        key={r.id}
+                        onClick={() => setSelectedId(r.id)}
+                        className={`flex flex-wrap items-center justify-between gap-3 p-4 cursor-pointer transition ${
+                          selectedId === r.id ? "bg-[#e6efec]" : "hover:bg-[#f4f7f6]"
+                        }`}
+                      >
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="text-sm font-semibold text-[#132220]">{r.name}</span>
