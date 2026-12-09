@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 
 const RESTROOMS_URL = "https://data.cityofnewyork.us/resource/i7jb-7jku.json";
 const LINKNYC_URL = "https://data.cityofnewyork.us/resource/s4kf-3yrf.json";
+const S311_URL = "https://data.cityofnewyork.us/resource/erm2-nwe9.json";
 
 async function fetchJson<T>(url: string): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8500);
+  const timer = setTimeout(() => controller.abort(), 7500);
   try {
     const res = await fetch(url, {
       headers: { Accept: "application/json", "User-Agent": "NYCPitstop/1.0" },
@@ -24,6 +25,59 @@ function distMeters(lat1: number, lon1: number, lat2: number, lon2: number) {
   return Math.round(
     Math.hypot((lat2 - lat1) * 111320, (lon2 - lon1) * 111320 * cosLat)
   );
+}
+
+function scoreRestroom(params: {
+  status: string;
+  operator: string;
+  locationType: string;
+  menstrualFriendly: boolean;
+  nearby311Count: number;
+}) {
+  const { status, operator, locationType, menstrualFriendly, nearby311Count } = params;
+  const sLower = status.toLowerCase();
+  const opLower = `${operator} ${locationType}`.toLowerCase();
+
+  let score = 6.2;
+  const reasons: string[] = [];
+
+  if (sLower.includes("open")) {
+    score += 1.2;
+    reasons.push("Open");
+  } else if (sLower.includes("closed") || sLower.includes("construction")) {
+    score -= 2.5;
+    reasons.push("Closed/Work");
+  } else {
+    reasons.push(status || "Seasonal");
+  }
+
+  // Staffed / high-visibility civic locations score higher than isolated park stations
+  if (/library|museum|transit|conservancy|recreation|mall|hospital|welcome/.test(opLower)) {
+    score += 1.4;
+    reasons.push("Staffed/Civic");
+  } else if (/park|playground/.test(opLower)) {
+    score += 0.2;
+  }
+
+  if (menstrualFriendly) {
+    score += 0.8;
+    reasons.push("Maintained");
+  }
+
+  // Penalize high density of recent 311 safety/sanitation complaints within 250m
+  if (nearby311Count > 0) {
+    const penalty = Math.min(2.4, nearby311Count * 0.35);
+    score -= penalty;
+    if (nearby311Count >= 4) reasons.push(`${nearby311Count} 311 nearby`);
+  } else {
+    score += 0.3;
+  }
+
+  const safetyScore = Number(Math.max(1.0, Math.min(9.9, score)).toFixed(1));
+  const safetyLabel =
+    safetyScore >= 8.0 ? "High Safety" : safetyScore >= 6.0 ? "Moderate" : "Use Caution";
+
+  return { safetyScore, safetyLabel, safetyReasons: reasons.slice(0, 3) };
 }
 
 export async function GET(request: NextRequest) {
@@ -47,7 +101,7 @@ export async function GET(request: NextRequest) {
         label = feat.properties?.label || q;
       }
     } catch {
-      /* fallback to provided or default coords */
+      /* fallback */
     }
   }
 
@@ -56,7 +110,7 @@ export async function GET(request: NextRequest) {
     lng = -73.9685;
   }
 
-  const deg = 0.014; // ~1.5 km radius
+  const deg = 0.014;
   const box = `latitude between ${(lat - deg).toFixed(5)} and ${(lat + deg).toFixed(
     5
   )} AND longitude between ${(lng - deg * 1.25).toFixed(5)} and ${(
@@ -64,14 +118,38 @@ export async function GET(request: NextRequest) {
     deg * 1.25
   ).toFixed(5)}`;
 
-  const [restRes, linkRes] = await Promise.allSettled([
+  const sinceDate = new Date(Date.now() - 30 * 86400 * 1000).toISOString().slice(0, 10);
+  const s311Where = `created_date >= '${sinceDate}' AND ${box}`;
+
+  const [restRes, linkRes, s311Res] = await Promise.allSettled([
     fetchJson<Array<Record<string, string>>>(
       `${RESTROOMS_URL}?$where=${encodeURIComponent(box)}&$limit=60`
     ),
     fetchJson<Array<Record<string, string>>>(
       `${LINKNYC_URL}?$where=${encodeURIComponent(box)}&$limit=60`
     ),
+    fetchJson<Array<Record<string, string>>>(
+      `${S311_URL}?$where=${encodeURIComponent(s311Where)}&$limit=120`
+    ),
   ]);
+
+  const complaints =
+    s311Res.status === "fulfilled"
+      ? s311Res.value
+          .map((c) => ({
+            lat: parseFloat(c.latitude),
+            lng: parseFloat(c.longitude),
+            type: (c.complaint_type || "").toLowerCase(),
+          }))
+          .filter(
+            (c) =>
+              !Number.isNaN(c.lat) &&
+              !Number.isNaN(c.lng) &&
+              /homeless|encampment|drug|noise|sanitation|disorder|urinating|safety|panhandling/.test(
+                c.type
+              )
+          )
+      : [];
 
   const restrooms =
     restRes.status === "fulfilled"
@@ -80,17 +158,37 @@ export async function GET(request: NextRequest) {
             const rLat = parseFloat(r.latitude);
             const rLng = parseFloat(r.longitude);
             if (Number.isNaN(rLat) || Number.isNaN(rLng)) return null;
+
+            const nearby311Count = complaints.filter(
+              (c) => distMeters(rLat, rLng, c.lat, c.lng) <= 250
+            ).length;
+
+            const status = r.status || "Unknown";
+            const locationType = r.location_type || "Public Facility";
+            const operator = r.operator || "NYC";
+            const menstrualFriendly = (r.menstrual_friendly || "").toLowerCase() === "yes";
+
+            const safety = scoreRestroom({
+              status,
+              operator,
+              locationType,
+              menstrualFriendly,
+              nearby311Count,
+            });
+
             return {
               id: `rest-${i}-${r.facility_name}`,
               kind: "restroom" as const,
               name: r.facility_name || "Public Restroom",
-              locationType: r.location_type || "Public Facility",
-              operator: r.operator || "NYC",
-              status: r.status || "Unknown",
-              menstrualFriendly: (r.menstrual_friendly || "").toLowerCase() === "yes",
+              locationType,
+              operator,
+              status,
+              menstrualFriendly,
               lat: rLat,
               lng: rLng,
               distMeters: distMeters(lat, lng, rLat, rLng),
+              nearby311Count,
+              ...safety,
             };
           })
           .filter((x): x is NonNullable<typeof x> => x !== null)
@@ -126,16 +224,9 @@ export async function GET(request: NextRequest) {
     restrooms,
     kiosks,
     feedStatuses: [
-      {
-        name: "NYC Public Restrooms",
-        ok: restRes.status === "fulfilled",
-        count: restrooms.length,
-      },
-      {
-        name: "LinkNYC Wi-Fi Kiosks",
-        ok: linkRes.status === "fulfilled",
-        count: kiosks.length,
-      },
+      { name: "NYC Public Restrooms", ok: restRes.status === "fulfilled", count: restrooms.length },
+      { name: "LinkNYC Wi-Fi Kiosks", ok: linkRes.status === "fulfilled", count: kiosks.length },
+      { name: "311 Safety Signal", ok: s311Res.status === "fulfilled", count: complaints.length },
     ],
   });
 }

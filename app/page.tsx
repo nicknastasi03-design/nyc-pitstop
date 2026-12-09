@@ -8,6 +8,7 @@ import {
   MapPin,
   Navigation,
   Search,
+  ShieldCheck,
   TrainFront,
   Wifi,
 } from "lucide-react";
@@ -23,6 +24,10 @@ interface Restroom {
   lat: number;
   lng: number;
   distMeters: number;
+  nearby311Count: number;
+  safetyScore: number;
+  safetyLabel: "High Safety" | "Moderate" | "Use Caution";
+  safetyReasons: string[];
 }
 
 interface Kiosk {
@@ -54,6 +59,7 @@ const PRESETS = [
 export default function Home() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"restrooms" | "open" | "kiosks">("restrooms");
+  const [sortBy, setSortBy] = useState<"closest" | "safest">("closest");
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<PitstopData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -88,10 +94,18 @@ export default function Home() {
     loadPitstops(PRESETS[0]);
   }, [loadPitstops]);
 
-  const restrooms = (data?.restrooms || []).filter((r) =>
-    filter === "open" ? r.status.toLowerCase().includes("open") : true
-  );
+  const restrooms = [...(data?.restrooms || [])]
+    .filter((r) => (filter === "open" ? r.status.toLowerCase().includes("open") : true))
+    .sort((a, b) =>
+      sortBy === "safest" ? b.safetyScore - a.safetyScore || a.distMeters - b.distMeters : a.distMeters - b.distMeters
+    );
   const kiosks = data?.kiosks || [];
+
+  function safetyBadge(label: Restroom["safetyLabel"]) {
+    if (label === "High Safety") return "bg-emerald-50 text-[#0f766e] border-emerald-300";
+    if (label === "Moderate") return "bg-amber-50 text-amber-800 border-amber-300";
+    return "bg-rose-50 text-rose-800 border-rose-300";
+  }
 
   return (
     <div className="min-h-screen">
@@ -134,8 +148,8 @@ export default function Home() {
               Nearest open bathrooms &amp; free Wi-Fi.
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[#526663]">
-              Live NYC Parks &amp; civic restrooms plus active LinkNYC charging kiosks within
-              walking distance.
+              Live NYC Parks &amp; civic restrooms scored out of 10 for staffing, maintenance, and
+              nearby 311 safety activity—plus LinkNYC charging kiosks.
             </p>
           </div>
 
@@ -212,23 +226,48 @@ export default function Home() {
               <div className="text-xs text-[#526663]">
                 Within 1.5 km of <strong className="text-[#132220]">{data.location.label}</strong>
               </div>
-              <div className="inline-flex rounded-lg border border-[#cdd9d6] bg-white p-1 text-xs">
-                {[
-                  { id: "restrooms" as const, label: `Restrooms (${data.restrooms.length})` },
-                  { id: "open" as const, label: "Open Only" },
-                  { id: "kiosks" as const, label: `LinkNYC (${kiosks.length})` },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setFilter(tab.id)}
-                    className={`rounded-md px-3 py-1 font-semibold ${
-                      filter === tab.id ? "bg-[#132220] text-white" : "text-[#526663]"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-2">
+                {filter !== "kiosks" && (
+                  <div className="inline-flex rounded-lg border border-[#cdd9d6] bg-white p-1 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setSortBy("closest")}
+                      className={`rounded-md px-2.5 py-1 font-semibold ${
+                        sortBy === "closest" ? "bg-[#0f766e] text-white" : "text-[#526663]"
+                      }`}
+                    >
+                      Closest
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSortBy("safest")}
+                      className={`rounded-md px-2.5 py-1 font-semibold ${
+                        sortBy === "safest" ? "bg-[#0f766e] text-white" : "text-[#526663]"
+                      }`}
+                    >
+                      Safest (/10)
+                    </button>
+                  </div>
+                )}
+
+                <div className="inline-flex rounded-lg border border-[#cdd9d6] bg-white p-1 text-xs">
+                  {[
+                    { id: "restrooms" as const, label: `Restrooms (${data.restrooms.length})` },
+                    { id: "open" as const, label: "Open Only" },
+                    { id: "kiosks" as const, label: `LinkNYC (${kiosks.length})` },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setFilter(tab.id)}
+                      className={`rounded-md px-3 py-1 font-semibold ${
+                        filter === tab.id ? "bg-[#132220] text-white" : "text-[#526663]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -244,9 +283,17 @@ export default function Home() {
                     const walkMin = Math.max(1, Math.round(r.distMeters / 80));
                     return (
                       <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                        <div className="space-y-0.5">
-                          <div className="flex items-center gap-2">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="text-sm font-semibold text-[#132220]">{r.name}</span>
+                            <span
+                              className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] font-bold ${safetyBadge(
+                                r.safetyLabel
+                              )}`}
+                            >
+                              <ShieldCheck className="h-3 w-3" />
+                              {r.safetyScore}/10 · {r.safetyLabel}
+                            </span>
                             <span
                               className={`font-mono text-[10px] font-bold uppercase ${
                                 isOpen ? "text-[#0f766e]" : "text-amber-700"
@@ -257,6 +304,7 @@ export default function Home() {
                           </div>
                           <div className="text-xs text-[#526663]">
                             {r.locationType} · {r.operator}
+                            {r.safetyReasons.length > 0 && ` · ${r.safetyReasons.join(" · ")}`}
                             {r.menstrualFriendly && (
                               <span className="ml-2 inline-flex items-center gap-0.5 text-[#0f766e]">
                                 <CheckCircle2 className="h-3 w-3" /> Supplies
