@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+export const maxDuration = 30;
+
 const RESTROOMS_URL = "https://data.cityofnewyork.us/resource/i7jb-7jku.json";
 const LINKNYC_URL = "https://data.cityofnewyork.us/resource/s4kf-3yrf.json";
 const S311_URL = "https://data.cityofnewyork.us/resource/erm2-nwe9.json";
@@ -219,14 +221,17 @@ export async function GET(request: NextRequest) {
           .sort((a, b) => a.distMeters - b.distMeters)
       : [];
 
-  return NextResponse.json({
-    location: { label, lat, lng },
-    restrooms,
-    kiosks,
-    feedStatuses: [
-      { name: "NYC Public Restrooms", ok: restRes.status === "fulfilled", count: restrooms.length },
-      { name: "LinkNYC Wi-Fi Kiosks", ok: linkRes.status === "fulfilled", count: kiosks.length },
-      { name: "311 Safety Signal", ok: s311Res.status === "fulfilled", count: complaints.length },
-    ],
-  });
+  return NextResponse.json(
+    {
+      location: { label, lat, lng },
+      restrooms,
+      kiosks,
+      feedStatuses: [
+        { name: "NYC Public Restrooms", ok: restRes.status === "fulfilled", count: restrooms.length },
+        { name: "LinkNYC Wi-Fi Kiosks", ok: linkRes.status === "fulfilled", count: kiosks.length },
+        { name: "311 Safety Signal", ok: s311Res.status === "fulfilled", count: complaints.length },
+      ],
+    },
+    { headers: { "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600" } }
+  );
 }

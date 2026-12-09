@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -63,9 +63,14 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<PitstopData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const loadPitstops = useCallback(
     async (opts: { q?: string; lat?: number; lng?: number; label?: string }) => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
       setLoading(true);
       setError(null);
       try {
@@ -77,14 +82,17 @@ export default function Home() {
         }
         if (opts.label) params.set("label", opts.label);
 
-        const res = await fetch(`/api/pitstop?${params.toString()}`);
+        const res = await fetch(`/api/pitstop?${params.toString()}`, {
+          signal: controller.signal,
+        });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || "Failed to load pitstops");
         setData(json as PitstopData);
       } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return;
         setError(e instanceof Error ? e.message : "Failed to load");
       } finally {
-        setLoading(false);
+        if (abortRef.current === controller) setLoading(false);
       }
     },
     []
@@ -221,7 +229,7 @@ export default function Home() {
         )}
 
         {data && (
-          <section className="space-y-4">
+          <section aria-live="polite" aria-busy={loading} className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs text-[#526663]">
                 Within 1.5 km of <strong className="text-[#132220]">{data.location.label}</strong>
