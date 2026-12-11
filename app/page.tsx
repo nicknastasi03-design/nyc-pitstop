@@ -109,7 +109,8 @@ export default function Home() {
   );
 
   useEffect(() => {
-    loadPitstops(PRESETS[0]);
+    const t = setTimeout(() => loadPitstops(PRESETS[0]), 0);
+    return () => clearTimeout(t);
   }, [loadPitstops]);
 
   const restrooms = [...(data?.restrooms || [])]
