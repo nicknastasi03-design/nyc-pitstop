@@ -1,5 +1,6 @@
 "use client";
 
+import { BASE } from "@/lib/base";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import MotionShell from "@/components/MotionShell";
@@ -92,7 +93,7 @@ export default function Home() {
         }
         if (opts.label) params.set("label", opts.label);
 
-        const res = await fetch(`/api/pitstop?${params.toString()}`, {
+        const res = await fetch(`${BASE}/api/pitstop?${params.toString()}`, {
           signal: controller.signal,
         });
         const json = await res.json();
