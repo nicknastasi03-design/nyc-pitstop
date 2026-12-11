@@ -56,6 +56,7 @@ interface PitstopData {
   location: { label: string; lat: number; lng: number };
   restrooms: Restroom[];
   kiosks: Kiosk[];
+  feedsOk?: { restrooms: boolean; kiosks: boolean; s311: boolean };
 }
 
 const PRESETS = [
@@ -114,10 +115,19 @@ export default function Home() {
     return () => clearTimeout(t);
   }, [loadPitstops]);
 
+  const restroomsDown = data?.feedsOk?.restrooms === false;
+  const kiosksDown = data?.feedsOk?.kiosks === false;
+  const s311Down = data?.feedsOk?.s311 === false;
+  const failedFeeds = [
+    restroomsDown && "public restrooms",
+    kiosksDown && "LinkNYC kiosks",
+    s311Down && "311 safety signal",
+  ].filter(Boolean) as string[];
+
   const restrooms = [...(data?.restrooms || [])]
     .filter((r) => (filter === "open" ? r.status.toLowerCase().includes("open") : true))
     .sort((a, b) =>
-      sortBy === "safest" ? b.safetyScore - a.safetyScore || a.distMeters - b.distMeters : a.distMeters - b.distMeters
+      sortBy === "safest" && !s311Down ? b.safetyScore - a.safetyScore || a.distMeters - b.distMeters : a.distMeters - b.distMeters
     );
   const kiosks = data?.kiosks || [];
 
@@ -247,6 +257,15 @@ export default function Home() {
           </div>
         )}
 
+        {data && failedFeeds.length > 0 && (
+          <div
+            role="status"
+            className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+          >
+            Some city data didn&apos;t load ({failedFeeds.join(", ")}). Try again in a minute.
+          </div>
+        )}
+
         {data && (
           <section aria-live="polite" aria-busy={loading} className="space-y-4">
             <PitstopMap
@@ -260,7 +279,7 @@ export default function Home() {
                 Within 1.5 km of <strong className="text-[#132220]">{data.location.label}</strong>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {filter !== "kiosks" && (
+                {filter !== "kiosks" && !s311Down && (
                   <div className="inline-flex rounded-lg border border-[#cdd9d6] bg-white p-1 text-xs">
                     <button
                       type="button"
@@ -285,9 +304,9 @@ export default function Home() {
 
                 <div className="inline-flex rounded-lg border border-[#cdd9d6] bg-white p-1 text-xs">
                   {[
-                    { id: "restrooms" as const, label: `Restrooms (${data.restrooms.length})` },
+                    { id: "restrooms" as const, label: `Restrooms (${restroomsDown ? "n/a" : data.restrooms.length})` },
                     { id: "open" as const, label: "Open Only" },
-                    { id: "kiosks" as const, label: `LinkNYC (${kiosks.length})` },
+                    { id: "kiosks" as const, label: `LinkNYC (${kiosksDown ? "n/a" : kiosks.length})` },
                   ].map((tab) => (
                     <button
                       key={tab.id}
@@ -307,7 +326,9 @@ export default function Home() {
             {filter !== "kiosks" ? (
               restrooms.length === 0 ? (
                 <div className="rounded-xl border border-[#cdd9d6] bg-white p-6 text-center text-sm text-[#526663]">
-                  No restrooms found matching this filter right here.
+                  {restroomsDown
+                    ? "Restroom data unavailable right now."
+                    : "No restrooms found matching this filter right here."}
                 </div>
               ) : (
                 <div className="rounded-xl border border-[#cdd9d6] bg-white divide-y divide-[#cdd9d6] overflow-hidden">
@@ -325,14 +346,16 @@ export default function Home() {
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="text-sm font-semibold text-[#132220]">{r.name}</span>
-                            <span
-                              className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] font-bold ${safetyBadge(
-                                r.safetyLabel
-                              )}`}
-                            >
-                              <ShieldCheck className="h-3 w-3" />
-                              {r.safetyScore}/10 · {r.safetyLabel}
-                            </span>
+                            {!s311Down && (
+                              <span
+                                className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] font-bold ${safetyBadge(
+                                  r.safetyLabel
+                                )}`}
+                              >
+                                <ShieldCheck className="h-3 w-3" />
+                                {r.safetyScore}/10 · {r.safetyLabel}
+                              </span>
+                            )}
                             <span
                               className={`font-mono text-[10px] font-bold uppercase ${
                                 isOpen ? "text-[#0f766e]" : "text-amber-700"
@@ -343,7 +366,7 @@ export default function Home() {
                           </div>
                           <div className="text-xs text-[#526663]">
                             {r.locationType} · {r.operator}
-                            {r.safetyReasons.length > 0 && ` · ${r.safetyReasons.join(" · ")}`}
+                            {!s311Down && r.safetyReasons.length > 0 && ` · ${r.safetyReasons.join(" · ")}`}
                             {r.menstrualFriendly && (
                               <span className="ml-2 inline-flex items-center gap-0.5 text-[#0f766e]">
                                 <CheckCircle2 className="h-3 w-3" /> Supplies
@@ -370,6 +393,10 @@ export default function Home() {
                   })}
                 </div>
               )
+            ) : kiosksDown ? (
+              <div className="rounded-xl border border-[#cdd9d6] bg-white p-6 text-center text-sm text-[#526663]">
+                LinkNYC kiosk data unavailable right now.
+              </div>
             ) : (
               <div className="rounded-xl border border-[#cdd9d6] bg-white divide-y divide-[#cdd9d6] overflow-hidden">
                 {kiosks.map((k) => {

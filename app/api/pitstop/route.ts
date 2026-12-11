@@ -221,6 +221,8 @@ export async function GET(request: NextRequest) {
           .sort((a, b) => a.distMeters - b.distMeters)
       : [];
 
+  const allOk = [restRes, linkRes, s311Res].every((r) => r.status === "fulfilled");
+
   return NextResponse.json(
     {
       location: { label, lat, lng },
@@ -231,7 +233,18 @@ export async function GET(request: NextRequest) {
         { name: "LinkNYC Wi-Fi Kiosks", ok: linkRes.status === "fulfilled", count: kiosks.length },
         { name: "311 Safety Signal", ok: s311Res.status === "fulfilled", count: complaints.length },
       ],
+      feedsOk: {
+        restrooms: restRes.status === "fulfilled",
+        kiosks: linkRes.status === "fulfilled",
+        s311: s311Res.status === "fulfilled",
+      },
     },
-    { headers: { "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600" } }
+    {
+      headers: {
+        "Cache-Control": allOk
+          ? "public, s-maxage=1800, stale-while-revalidate=3600"
+          : "no-store",
+      },
+    }
   );
 }
