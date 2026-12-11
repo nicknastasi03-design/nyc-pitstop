@@ -14,6 +14,7 @@ export const NYCNOW_TOOLS = [
   { group: "Transit", slug: "subway", name: "Subway delays" },
   { group: "Transit", slug: "airport", name: "Airports" },
   { group: "Transit", slug: "crowd", name: "Crowds" },
+  { group: "Transit", slug: "night", name: "Late Night" },
   { group: "Neighborhood", slug: "blockwatch", name: "Check My Block" },
   { group: "Neighborhood", slug: "food", name: "FoodSafe" },
   { group: "Neighborhood", slug: "pitstop", name: "PitStop" },
