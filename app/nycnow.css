@@ -1,0 +1,124 @@
+/* NYC Now shared look. Source of truth: nycnow/shared/nycnow.css.
+   Copied into each tool by nycnow/shared/sync.sh and imported after globals.css, so it wins. */
+:root,
+[data-theme] {
+  color-scheme: light;
+  --c-bg: #e9e9e7;
+  --c-surface: #f7f7f5;
+  --c-surface-2: #dededb;
+  --c-ink: #17191a;
+  --c-muted: #565a5c;
+  --c-subtle: #5f6365;
+  --c-accent: #17624c;
+  --c-accent-ink: #f7f7f5;
+  --c-accent-soft: rgba(35, 167, 124, 0.14);
+  --c-mint: #23a77c;
+  --c-mint-lit: #45dca8;
+  --c-graphite: #2e3132;
+  --c-border: #c4c5c3;
+  --c-ring-track: #d3d4d1;
+  --c-ok: #17624c;
+  --c-ok-soft: #d8ebe3;
+  --c-warn: #7a4d00;
+  --c-warn-soft: #f3e6c8;
+  --c-bad: #a3281f;
+  --c-bad-soft: #f4dcd8;
+  --c-radius: 0.875rem;
+}
+html { background: var(--c-bg); }
+body {
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.dk-display {
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.font-mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+/* line-mask clips the headline reveal: leave room for descenders */
+.line-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.film-grain { display: none; }
+.field { background: var(--c-surface); }
+
+/* graphite keycap: every primary button */
+.nn-key {
+  background: var(--c-graphite);
+  color: var(--c-surface);
+  box-shadow: inset 0 -3px 0 #17191a;
+  transition: background-color 0.15s, box-shadow 0.12s, transform 0.12s;
+}
+.nn-key:hover { background: #3a3e3f; }
+.nn-key:active { box-shadow: inset 0 -1px 0 #17191a; }
+
+::selection { background: var(--c-mint-lit); color: var(--c-ink); }
+:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--c-mint); }
+@media (pointer: coarse) {
+  main button, main summary, main a.nn-key, main select { min-height: 44px; }
+}
+
+/* the tool's drawing, same family as the hub */
+.nn-inst svg { width: 100%; max-height: 250px; height: auto; overflow: visible; display: block; }
+.nn-inst svg *{vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.nn-inst .k{fill:#f7f7f5;stroke:#2e3132;stroke-width:1.5}
+.nn-inst .l{fill:none;stroke:#2e3132;stroke-width:1.5}
+.nn-inst .t{fill:none;stroke:#2e3132;stroke-width:1;opacity:.5}
+.nn-inst .d{stroke-dasharray:3 4}
+.nn-inst .g{fill:#2e3132}
+.nn-inst .gk{fill:#2e3132;stroke:#2e3132;stroke-width:1.5}
+.nn-inst .kf{fill:#f7f7f5}
+.nn-inst .m{fill:#23a77c}
+.nn-inst .mk{fill:#23a77c;stroke:#2e3132;stroke-width:1.5}
+.nn-inst .ms{fill:none;stroke:#23a77c;stroke-width:2.5}
+.nn-inst .sh{fill:#17191a;opacity:.14;filter:blur(3.5px)}
+.nn-inst text{font:600 9.5px/1 var(--font-body);fill:#2e3132}
+.nn-inst .w{fill:#f7f7f5;stroke:#2e3132;stroke-width:1.5}
+.nn-inst .w.you{fill:#23a77c}
+.nn-inst .bar{fill:#2e3132;opacity:.38}
+.nn-inst .onk{fill:#f7f7f5;font-size:8.5px}
+.nn-inst .big{font:600 62px/1 var(--font-outfit);letter-spacing:-.02em}
+.nn-inst .code{font:600 11px/1 var(--font-outfit);letter-spacing:.02em}
+.nn-inst .mono{font:500 10.5px/1 ui-monospace,Menlo,monospace}
+.nn-inst .ink{fill:#17624c;font:700 12px/1 var(--font-body);letter-spacing:.04em}
+.nn-inst.i-landlord .sel{transform:translateY(-14px);}
+.nn-inst.i-fare .strike{stroke-dasharray:120;stroke-dashoffset:0}
+.nn-inst.i-fare .paper{}
+.nn-inst.i-towed .lift{transform:rotate(-14deg);transform-origin:32px -10px}
+.nn-inst.i-park .needle{opacity:0;transform:rotate(var(--a,0deg));transform-origin:120px 56px;}
+.nn-inst.i-park[data-day] .needle{opacity:1}
+.nn-inst.i-park .dd{fill:none}
+.nn-inst.i-park .dd.today{fill:#23a77c}
+.nn-inst.i-subway .ln{fill:none;stroke:#2e3132;stroke-width:5}
+.nn-inst.i-subway .st{fill:#f7f7f5;stroke:#2e3132;stroke-width:1.5}
+.nn-inst.i-subway .train{fill:#23a77c;stroke:#17191a;stroke-width:1.25}
+.nn-inst.i-subway .tr1{transform:translate(520px,50px)}
+.nn-inst.i-subway .tr2{transform:translate(180px,100px)}
+.nn-inst.i-subway .tr3{transform:translate(560px,172px) rotate(90deg)}
+.nn-inst.i-subway .tr4{transform:translate(610px,148px)}
+.nn-inst.i-airport .rc{fill:#23a77c;stroke:#17191a;stroke-width:1.25}
+.nn-inst.i-airport .rc1{transform:translate(352px,34px)}
+.nn-inst.i-airport .rc2{transform:translate(352px,84px)}
+.nn-inst.i-airport .rc3{transform:translate(352px,134px)}
+.nn-inst.i-crowd .p{fill:#2e3132;transform-box:fill-box;transform-origin:center}
+.nn-inst.i-night .arc{fill:none;stroke:#2e3132;stroke-width:6;stroke-linecap:butt;}
+.nn-inst.i-night.open .arc{stroke:#23a77c}
+.nn-inst.i-night .hand{opacity:0;transform:rotate(var(--a,0deg));transform-origin:120px 84px;}
+.nn-inst.i-night[data-t] .hand{opacity:1}
+.nn-inst.i-block .ring{fill:rgba(35,167,124,.1);stroke:#2e3132;stroke-width:1;stroke-dasharray:3 4;transform-box:fill-box;transform-origin:center}
+.nn-inst.i-block .mkr{transform-box:fill-box;transform-origin:center}
+.nn-inst.i-food .card{transform:rotate(-5deg);transform-origin:40px 136px;}
+.nn-inst.i-pit .wf{fill:none;stroke:#23a77c;stroke-width:2.5}
+
+/* the hub's search field */
+.nn-field {
+  display: flex; align-items: center; gap: 0.5rem;
+  border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface);
+  padding: 0.5rem; box-shadow: 0 2px 0 #cfd0ce, 0 10px 24px -18px rgba(23,25,26,.5);
+}
+.nn-field:focus-within { border-color: var(--c-graphite); }
+.nn-field input { min-height: 44px; font-size: 1rem; outline: none; }
+.nn-field .nn-key { min-height: 44px; min-width: 44px; border-radius: 0.7rem; }

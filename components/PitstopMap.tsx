@@ -77,9 +77,9 @@ export default function PitstopMap({
     // User/Search Center pin
     L.circleMarker([center.lat, center.lng], {
       radius: 7,
-      color: "#ffffff",
+      color: "#f7f7f5",
       weight: 2.5,
-      fillColor: "#132220",
+      fillColor: "#17191a",
       fillOpacity: 1,
     })
       .bindTooltip("Search center")
@@ -89,16 +89,16 @@ export default function PitstopMap({
       const isSelected = item.id === selectedId;
       const fill =
         item.kind === "kiosk"
-          ? "#0284c7"
+          ? "#2e3132"
           : (item.safetyScore || 0) >= 8
-          ? "#0f766e"
+          ? "#23a77c"
           : (item.safetyScore || 0) >= 6
-          ? "#d97706"
-          : "#e11d48";
+          ? "#c98a1b"
+          : "#a3281f";
 
       const marker = L.circleMarker([item.lat, item.lng], {
         radius: isSelected ? 10 : 7,
-        color: isSelected ? "#132220" : "#ffffff",
+        color: isSelected ? "#17191a" : "#f7f7f5",
         weight: isSelected ? 2.5 : 1.5,
         fillColor: fill,
         fillOpacity: 0.95,
@@ -106,14 +106,14 @@ export default function PitstopMap({
 
       marker.on("click", () => onSelect(item.id));
       marker.bindPopup(
-        `<div style="font-family:sans-serif;font-size:12px;min-width:170px">
-          <div style="font-weight:700;color:#132220">${item.name}</div>
-          <div style="color:#526663;margin-top:2px">${
+        `<div style="font-family:var(--font-body),sans-serif;font-size:12px;min-width:170px">
+          <div style="font-weight:700;color:var(--c-ink)">${item.name}</div>
+          <div style="color:var(--c-muted);margin-top:2px">${
             item.kind === "restroom"
               ? `Safety: <b>${item.safetyScore}/10</b> (${item.status})`
               : `LinkNYC Wi-Fi${item.crossStreets ? ` • ${item.crossStreets}` : ""}`
           }</div>
-          <a href="https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}&travelmode=walking" target="_blank" rel="noreferrer" style="display:inline-block;margin-top:6px;font-weight:700;color:#0f766e">Walk (${item.distMeters}m) →</a>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}&travelmode=walking" target="_blank" rel="noreferrer" style="display:inline-block;margin-top:6px;font-weight:700;color:var(--c-accent)">Walk (${item.distMeters}m) →</a>
         </div>`
       );
       marker.addTo(layer);
@@ -127,7 +127,7 @@ export default function PitstopMap({
   return (
     <div
       ref={containerRef}
-      className="h-[340px] w-full rounded-xl border border-[#cdd9d6] overflow-hidden"
+      className="h-[340px] w-full rounded-xl border border-[var(--c-border)] overflow-hidden"
     />
   );
 }

@@ -4,22 +4,21 @@ import { BASE } from "@/lib/base";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import MotionShell from "@/components/MotionShell";
+import ToolDrawing from "@/components/ToolDrawing";
 
 const PitstopMap = dynamic(() => import("@/components/PitstopMap"), {
   ssr: false,
   loading: () => (
-    <div className="h-[340px] w-full animate-pulse rounded-xl border border-[#cdd9d6] bg-[#e6efec]" />
+    <div className="h-[340px] w-full animate-pulse rounded-xl border border-[var(--c-border)] bg-[var(--c-surface-2)]" />
   ),
 });
 import {
   ArrowUpRight,
   CheckCircle2,
   Loader2,
-  MapPin,
   Navigation,
   Search,
   ShieldCheck,
-  TrainFront,
   Wifi,
 } from "lucide-react";
 
@@ -132,50 +131,21 @@ export default function Home() {
   const kiosks = data?.kiosks || [];
 
   function safetyBadge(label: Restroom["safetyLabel"]) {
-    if (label === "High Safety") return "bg-emerald-50 text-[#0f766e] border-emerald-300";
-    if (label === "Moderate") return "bg-amber-50 text-amber-800 border-amber-300";
-    return "bg-rose-50 text-rose-800 border-rose-300";
+    if (label === "High Safety") return "bg-[var(--c-ok-soft)] text-[var(--c-accent)] border-[var(--c-ok)]/30";
+    if (label === "Moderate") return "bg-[var(--c-warn-soft)] text-[var(--c-warn)] border-[var(--c-warn)]";
+    return "bg-[var(--c-bad-soft)] text-[var(--c-bad)] border-[var(--c-bad)]";
   }
 
   return (
     <div className="min-h-screen overflow-x-hidden">
       <MotionShell />
-      <header className="sticky top-0 z-30 border-b border-[#cdd9d6] bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-          <div className="flex items-baseline gap-2 min-w-0">
-            <span className="dk-display text-lg sm:text-xl font-bold text-[#132220] whitespace-nowrap">NYC Pitstop</span>
-            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-widest text-[#0f766e]">
-              pitstop.nycsubway.app
-            </span>
-          </div>
-
-          <nav className="flex shrink-0 items-center gap-2.5 sm:gap-3 text-xs font-medium text-[#526663]">
-            <a href="https://nycsubway.app" className="inline-flex items-center gap-1 hover:underline">
-              <TrainFront className="h-3.5 w-3.5 text-[#0f766e]" />
-              Subway
-            </a>
-            <a href="https://food.nycsubway.app" className="hidden sm:inline hover:underline">
-              FoodSafe
-            </a>
-            <a
-              href="https://www.checkmyblock.me"
-              className="inline-flex items-center gap-1 font-semibold text-[#132220] hover:underline"
-            >
-              <MapPin className="h-3.5 w-3.5 text-[#0f766e]" />
-              CheckMyBlock
-              <ArrowUpRight className="h-3 w-3 opacity-60" />
-            </a>
-          </nav>
-        </div>
-      </header>
-
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 space-y-8">
-        <section className="grid gap-8 border-b border-[#cdd9d6] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+        <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div className="space-y-3">
-            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0f766e]">
+            <div className="text-[13px] font-semibold text-[var(--c-accent)]">
               NYC Street Utility Directory
             </div>
-            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[#132220] sm:text-5xl">
+            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
               <span className="line-mask">
                 <span className="reveal-item">Nearest open bathrooms</span>
               </span>
@@ -183,33 +153,34 @@ export default function Home() {
                 <span className="reveal-item">&amp; free Wi-Fi.</span>
               </span>
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-[#526663]">
+            <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
               Live NYC Parks &amp; civic restrooms scored out of 10 for staffing, maintenance, and
               nearby 311 safety activity—plus LinkNYC charging kiosks.
             </p>
           </div>
 
           <div className="space-y-3">
+            <ToolDrawing className="mb-6 hidden lg:block" />
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 if (query.trim()) loadPitstops({ q: query.trim() });
               }}
-              className="flex items-center gap-2 rounded-xl border border-[#cdd9d6] bg-white p-1.5 shadow-sm"
+              className="nn-field"
             >
-              <Search className="ml-2.5 h-4 w-4 shrink-0 text-[#526663]" />
+              <Search className="ml-2.5 h-4 w-4 shrink-0 text-[var(--c-muted)]" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Street, park, or subway station..."
-                className="w-full bg-transparent py-2 text-sm text-[#132220] placeholder-[#768a87] outline-none"
+                className="w-full bg-transparent py-2 text-sm text-[var(--c-ink)] placeholder-[var(--c-subtle)] outline-none"
               />
               <button
                 type="submit"
                 disabled={loading}
                 data-magnetic="0.28"
-                className="shrink-0 rounded-lg bg-[#0f766e] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:opacity-90 disabled:opacity-60"
+                className="shrink-0 rounded-lg nn-key px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Find"}
               </button>
@@ -228,7 +199,7 @@ export default function Home() {
                     });
                   });
                 }}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#0f766e] px-2.5 py-1 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1 rounded-lg nn-key px-2.5 py-1 text-xs font-semibold text-white"
               >
                 <Navigation className="h-3 w-3" />
                 GPS
@@ -240,8 +211,8 @@ export default function Home() {
                   onClick={() => loadPitstops(p)}
                   className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
                     data?.location.label === p.label
-                      ? "border-[#0f766e] bg-[#e6efec] text-[#132220]"
-                      : "border-[#cdd9d6] bg-white text-[#526663] hover:bg-[#e6efec]"
+                      ? "border-[var(--c-accent)] bg-[var(--c-surface-2)] text-[var(--c-ink)]"
+                      : "border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-muted)] hover:bg-[var(--c-surface-2)]"
                   }`}
                 >
                   {p.label}
@@ -252,7 +223,7 @@ export default function Home() {
         </section>
 
         {error && (
-          <div className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800">
+          <div className="rounded-xl border border-[var(--c-bad)] bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
             {error}
           </div>
         )}
@@ -260,7 +231,7 @@ export default function Home() {
         {data && failedFeeds.length > 0 && (
           <div
             role="status"
-            className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+            className="rounded-xl border border-[var(--c-warn)] bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
           >
             Some city data didn&apos;t load ({failedFeeds.join(", ")}). Try again in a minute.
           </div>
@@ -275,17 +246,17 @@ export default function Home() {
               onSelect={(id) => setSelectedId(id)}
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs text-[#526663]">
-                Within 1.5 km of <strong className="text-[#132220]">{data.location.label}</strong>
+              <div className="text-xs text-[var(--c-muted)]">
+                Within 1.5 km of <strong className="text-[var(--c-ink)]">{data.location.label}</strong>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {filter !== "kiosks" && !s311Down && (
-                  <div className="inline-flex rounded-lg border border-[#cdd9d6] bg-white p-1 text-xs">
+                  <div className="inline-flex rounded-lg border border-[var(--c-border)] bg-[var(--c-surface)] p-1 text-xs">
                     <button
                       type="button"
                       onClick={() => setSortBy("closest")}
                       className={`rounded-md px-2.5 py-1 font-semibold ${
-                        sortBy === "closest" ? "bg-[#0f766e] text-white" : "text-[#526663]"
+                        sortBy === "closest" ? "nn-key text-white" : "text-[var(--c-muted)]"
                       }`}
                     >
                       Closest
@@ -294,7 +265,7 @@ export default function Home() {
                       type="button"
                       onClick={() => setSortBy("safest")}
                       className={`rounded-md px-2.5 py-1 font-semibold ${
-                        sortBy === "safest" ? "bg-[#0f766e] text-white" : "text-[#526663]"
+                        sortBy === "safest" ? "nn-key text-white" : "text-[var(--c-muted)]"
                       }`}
                     >
                       Safest (/10)
@@ -302,7 +273,7 @@ export default function Home() {
                   </div>
                 )}
 
-                <div className="inline-flex rounded-lg border border-[#cdd9d6] bg-white p-1 text-xs">
+                <div className="inline-flex rounded-lg border border-[var(--c-border)] bg-[var(--c-surface)] p-1 text-xs">
                   {[
                     { id: "restrooms" as const, label: `Restrooms (${restroomsDown ? "n/a" : data.restrooms.length})` },
                     { id: "open" as const, label: "Open Only" },
@@ -313,7 +284,7 @@ export default function Home() {
                       type="button"
                       onClick={() => setFilter(tab.id)}
                       className={`rounded-md px-3 py-1 font-semibold ${
-                        filter === tab.id ? "bg-[#132220] text-white" : "text-[#526663]"
+                        filter === tab.id ? "bg-[var(--c-graphite)] text-white" : "text-[var(--c-muted)]"
                       }`}
                     >
                       {tab.label}
@@ -325,27 +296,27 @@ export default function Home() {
 
             {filter !== "kiosks" ? (
               restrooms.length === 0 ? (
-                <div className="rounded-xl border border-[#cdd9d6] bg-white p-6 text-center text-sm text-[#526663]">
+                <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] p-6 text-center text-sm text-[var(--c-muted)]">
                   {restroomsDown
                     ? "Restroom data unavailable right now."
                     : "No restrooms found matching this filter right here."}
                 </div>
               ) : (
-                <div className="rounded-xl border border-[#cdd9d6] bg-white divide-y divide-[#cdd9d6] overflow-hidden">
+                <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)] overflow-hidden">
                   {restrooms.map((r) => {
-                    const isOpen = r.status.toLowerCase().includes("open");
+                    const isOpen = /open|operational/i.test(r.status);
                     const walkMin = Math.max(1, Math.round(r.distMeters / 80));
                     return (
                       <div
                         key={r.id}
                         onClick={() => setSelectedId(r.id)}
                         className={`flex flex-wrap items-center justify-between gap-3 p-4 cursor-pointer transition ${
-                          selectedId === r.id ? "bg-[#e6efec]" : "hover:bg-[#f4f7f6]"
+                          selectedId === r.id ? "bg-[var(--c-surface-2)]" : "hover:bg-[var(--c-bg)]"
                         }`}
                       >
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-semibold text-[#132220]">{r.name}</span>
+                            <span className="text-sm font-semibold text-[var(--c-ink)]">{r.name}</span>
                             {!s311Down && (
                               <span
                                 className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] font-bold ${safetyBadge(
@@ -357,18 +328,18 @@ export default function Home() {
                               </span>
                             )}
                             <span
-                              className={`font-mono text-[10px] font-bold uppercase ${
-                                isOpen ? "text-[#0f766e]" : "text-amber-700"
+                              className={`text-[13px] font-semibold ${
+                                isOpen ? "text-[var(--c-accent)]" : "text-[var(--c-warn)]"
                               }`}
                             >
                               {r.status}
                             </span>
                           </div>
-                          <div className="text-xs text-[#526663]">
+                          <div className="text-xs text-[var(--c-muted)]">
                             {r.locationType} · {r.operator}
                             {!s311Down && r.safetyReasons.length > 0 && ` · ${r.safetyReasons.join(" · ")}`}
                             {r.menstrualFriendly && (
-                              <span className="ml-2 inline-flex items-center gap-0.5 text-[#0f766e]">
+                              <span className="ml-2 inline-flex items-center gap-0.5 text-[var(--c-accent)]">
                                 <CheckCircle2 className="h-3 w-3" /> Supplies
                               </span>
                             )}
@@ -376,14 +347,14 @@ export default function Home() {
                         </div>
 
                         <div className="flex items-center gap-4 text-xs">
-                          <span className="font-mono text-[#526663]">
+                          <span className="font-mono text-[var(--c-muted)]">
                             {r.distMeters}m (~{walkMin}m walk)
                           </span>
                           <a
                             href={`https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}&travelmode=walking`}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-bold text-[#0f766e] hover:underline"
+                            className="font-bold text-[var(--c-accent)] hover:underline"
                           >
                             Walk →
                           </a>
@@ -394,33 +365,33 @@ export default function Home() {
                 </div>
               )
             ) : kiosksDown ? (
-              <div className="rounded-xl border border-[#cdd9d6] bg-white p-6 text-center text-sm text-[#526663]">
+              <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] p-6 text-center text-sm text-[var(--c-muted)]">
                 LinkNYC kiosk data unavailable right now.
               </div>
             ) : (
-              <div className="rounded-xl border border-[#cdd9d6] bg-white divide-y divide-[#cdd9d6] overflow-hidden">
+              <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)] overflow-hidden">
                 {kiosks.map((k) => {
                   const walkMin = Math.max(1, Math.round(k.distMeters / 80));
                   return (
                     <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                       <div>
-                        <div className="flex items-center gap-1.5 text-sm font-semibold text-[#132220]">
-                          <Wifi className="h-3.5 w-3.5 text-[#0f766e]" />
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-[var(--c-ink)]">
+                          <Wifi className="h-3.5 w-3.5 text-[var(--c-accent)]" />
                           {k.name}
                         </div>
                         {k.crossStreets && (
-                          <div className="text-xs text-[#526663]">Near {k.crossStreets}</div>
+                          <div className="text-xs text-[var(--c-muted)]">Near {k.crossStreets}</div>
                         )}
                       </div>
                       <div className="flex items-center gap-4 text-xs">
-                        <span className="font-mono text-[#526663]">
+                        <span className="font-mono text-[var(--c-muted)]">
                           {k.distMeters}m (~{walkMin}m walk)
                         </span>
                         <a
                           href={`https://www.google.com/maps/dir/?api=1&destination=${k.lat},${k.lng}&travelmode=walking`}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-bold text-[#0f766e] hover:underline"
+                          className="font-bold text-[var(--c-accent)] hover:underline"
                         >
                           Walk →
                         </a>
@@ -433,13 +404,13 @@ export default function Home() {
           </section>
         )}
 
-        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[#cdd9d6] pt-6 text-xs text-[#526663]">
-          <span>Built by Drevic — Need a custom web app or site?</span>
+        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--c-border)] pt-6 text-xs text-[var(--c-muted)]">
+          <span>Built by Drevic. Need a custom web app or site?</span>
           <a
             href="https://drevic.com?ref=pitstop"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-[#0f766e] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[var(--c-accent)] hover:underline"
           >
             drevic.com
             <ArrowUpRight className="h-3.5 w-3.5" />

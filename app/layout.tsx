@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { DM_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
+import { Plus_Jakarta_Sans, Outfit } from "next/font/google";
 import "./globals.css";
+import "./nycnow.css";
 import NycNowBar from "@/components/NycNowBar";
 
-const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
+const body = Plus_Jakarta_Sans({ variable: "--font-body", subsets: ["latin"] });
+const outfit = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["600"],
 });
-const jetbrainsMono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "NYC Pitstop — Open Public Bathrooms, LinkNYC Wi-Fi & Charging",
@@ -23,7 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${dmSans.variable} ${newsreader.variable} ${jetbrainsMono.variable} min-h-screen antialiased`}
+        className={`${body.variable} ${outfit.variable} min-h-screen antialiased`}
       >
         <NycNowBar current="pitstop" />
         {children}
