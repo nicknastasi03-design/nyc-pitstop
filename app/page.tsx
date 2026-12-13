@@ -142,7 +142,7 @@ export default function Home() {
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 space-y-8">
         <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div className="space-y-3">
-            <div className="text-[13px] font-semibold text-[var(--c-accent)]">
+            <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
               NYC Street Utility Directory
             </div>
             <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
@@ -180,7 +180,7 @@ export default function Home() {
                 type="submit"
                 disabled={loading}
                 data-magnetic="0.28"
-                className="shrink-0 rounded-lg nn-key px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                className="shrink-0 rounded-lg nn-key px-4 py-2 text-[0.8125rem] font-semibold text-[var(--c-surface)] hover:opacity-90 disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Find"}
               </button>
@@ -199,7 +199,7 @@ export default function Home() {
                     });
                   });
                 }}
-                className="inline-flex items-center gap-1 rounded-lg nn-key px-2.5 py-1 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1 rounded-lg nn-key px-2.5 py-1 text-xs font-semibold text-[var(--c-surface)]"
               >
                 <Navigation className="h-3 w-3" />
                 GPS
@@ -256,7 +256,7 @@ export default function Home() {
                       type="button"
                       onClick={() => setSortBy("closest")}
                       className={`rounded-md px-2.5 py-1 font-semibold ${
-                        sortBy === "closest" ? "nn-key text-white" : "text-[var(--c-muted)]"
+                        sortBy === "closest" ? "nn-key text-[var(--c-surface)]" : "text-[var(--c-muted)]"
                       }`}
                     >
                       Closest
@@ -265,7 +265,7 @@ export default function Home() {
                       type="button"
                       onClick={() => setSortBy("safest")}
                       className={`rounded-md px-2.5 py-1 font-semibold ${
-                        sortBy === "safest" ? "nn-key text-white" : "text-[var(--c-muted)]"
+                        sortBy === "safest" ? "nn-key text-[var(--c-surface)]" : "text-[var(--c-muted)]"
                       }`}
                     >
                       Safest (/10)
@@ -284,7 +284,7 @@ export default function Home() {
                       type="button"
                       onClick={() => setFilter(tab.id)}
                       className={`rounded-md px-3 py-1 font-semibold ${
-                        filter === tab.id ? "bg-[var(--c-graphite)] text-white" : "text-[var(--c-muted)]"
+                        filter === tab.id ? "bg-[var(--c-graphite)] text-[var(--c-surface)]" : "text-[var(--c-muted)]"
                       }`}
                     >
                       {tab.label}
@@ -319,7 +319,7 @@ export default function Home() {
                             <span className="text-sm font-semibold text-[var(--c-ink)]">{r.name}</span>
                             {!s311Down && (
                               <span
-                                className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] font-bold ${safetyBadge(
+                                className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[0.6875rem] font-bold ${safetyBadge(
                                   r.safetyLabel
                                 )}`}
                               >
@@ -328,7 +328,7 @@ export default function Home() {
                               </span>
                             )}
                             <span
-                              className={`text-[13px] font-semibold ${
+                              className={`text-[0.8125rem] font-semibold ${
                                 isOpen ? "text-[var(--c-accent)]" : "text-[var(--c-warn)]"
                               }`}
                             >

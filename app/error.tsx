@@ -16,7 +16,7 @@ export default function ErrorBoundary({
       <button
         type="button"
         onClick={reset}
-        className="mt-6 rounded-lg bg-black px-4 py-2 text-[13px] font-semibold text-white"
+        className="mt-6 rounded-lg nn-key px-4 py-2 text-[0.8125rem] font-semibold text-[var(--c-surface)]"
       >
         Try Again
       </button>

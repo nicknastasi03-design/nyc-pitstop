@@ -24,6 +24,34 @@
   --c-bad: #a3281f;
   --c-bad-soft: #f4dcd8;
   --c-radius: 0.875rem;
+  --c-edge: #cfd0ce;
+  --c-key-edge: #17191a;
+  --c-key-hover: #3a3e3f;
+}
+/* dark: the same roles, inverted. Set by the switch in the bar (shared/mode.js), remembered per visitor. */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --c-bg: #17191a;
+  --c-surface: #212425;
+  --c-surface-2: #2d3132;
+  --c-ink: #f1f1ee;
+  --c-muted: #a9aeaf;
+  --c-subtle: #a0a5a6;
+  --c-accent: #45dca8;
+  --c-accent-ink: #17191a;
+  --c-accent-soft: rgba(69, 220, 168, 0.16);
+  --c-graphite: #e4e5e2;
+  --c-border: #3b4041;
+  --c-ring-track: #3b4041;
+  --c-ok: #45dca8;
+  --c-ok-soft: #1b3a30;
+  --c-warn: #f0c069;
+  --c-warn-soft: #3b3019;
+  --c-bad: #ff9d92;
+  --c-bad-soft: #432523;
+  --c-edge: #0d0e0f;
+  --c-key-edge: #a6a8a4;
+  --c-key-hover: #ffffff;
 }
 html { background: var(--c-bg); }
 body {
@@ -48,13 +76,13 @@ body {
 .nn-key {
   background: var(--c-graphite);
   color: var(--c-surface);
-  box-shadow: inset 0 -3px 0 #17191a;
+  box-shadow: inset 0 -3px 0 var(--c-key-edge);
   transition: background-color 0.15s, box-shadow 0.12s, transform 0.12s;
 }
-.nn-key:hover { background: #3a3e3f; }
-.nn-key:active { box-shadow: inset 0 -1px 0 #17191a; }
+.nn-key:hover { background: var(--c-key-hover); }
+.nn-key:active { box-shadow: inset 0 -1px 0 var(--c-key-edge); }
 
-::selection { background: var(--c-mint-lit); color: var(--c-ink); }
+::selection { background: var(--c-mint-lit); color: #17191a; }
 :focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
 input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--c-mint); }
 @media (pointer: coarse) {
@@ -62,28 +90,28 @@ input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color:
 }
 
 /* the tool's drawing, same family as the hub */
-.nn-inst svg { width: 100%; max-height: 250px; height: auto; overflow: visible; display: block; }
+.nn-inst svg { width: 100%; max-height: 15.6rem; height: auto; overflow: visible; display: block; }
 .nn-inst svg *{vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
-.nn-inst .k{fill:#f7f7f5;stroke:#2e3132;stroke-width:1.5}
-.nn-inst .l{fill:none;stroke:#2e3132;stroke-width:1.5}
-.nn-inst .t{fill:none;stroke:#2e3132;stroke-width:1;opacity:.5}
+.nn-inst .k{fill:var(--c-surface);stroke:var(--c-graphite);stroke-width:1.5}
+.nn-inst .l{fill:none;stroke:var(--c-graphite);stroke-width:1.5}
+.nn-inst .t{fill:none;stroke:var(--c-graphite);stroke-width:1;opacity:.5}
 .nn-inst .d{stroke-dasharray:3 4}
-.nn-inst .g{fill:#2e3132}
-.nn-inst .gk{fill:#2e3132;stroke:#2e3132;stroke-width:1.5}
-.nn-inst .kf{fill:#f7f7f5}
-.nn-inst .m{fill:#23a77c}
-.nn-inst .mk{fill:#23a77c;stroke:#2e3132;stroke-width:1.5}
-.nn-inst .ms{fill:none;stroke:#23a77c;stroke-width:2.5}
-.nn-inst .sh{fill:#17191a;opacity:.14;filter:blur(3.5px)}
-.nn-inst text{font:600 9.5px/1 var(--font-body);fill:#2e3132}
-.nn-inst .w{fill:#f7f7f5;stroke:#2e3132;stroke-width:1.5}
-.nn-inst .w.you{fill:#23a77c}
-.nn-inst .bar{fill:#2e3132;opacity:.38}
-.nn-inst .onk{fill:#f7f7f5;font-size:8.5px}
+.nn-inst .g{fill:var(--c-graphite)}
+.nn-inst .gk{fill:var(--c-graphite);stroke:var(--c-graphite);stroke-width:1.5}
+.nn-inst .kf{fill:var(--c-surface)}
+.nn-inst .m{fill:var(--c-mint)}
+.nn-inst .mk{fill:var(--c-mint);stroke:var(--c-graphite);stroke-width:1.5}
+.nn-inst .ms{fill:none;stroke:var(--c-mint);stroke-width:2.5}
+.nn-inst .sh{fill:var(--c-ink);opacity:.14;filter:blur(3.5px)}
+.nn-inst text{font:600 9.5px/1 var(--font-body);fill:var(--c-graphite)}
+.nn-inst .w{fill:var(--c-surface);stroke:var(--c-graphite);stroke-width:1.5}
+.nn-inst .w.you{fill:var(--c-mint)}
+.nn-inst .bar{fill:var(--c-graphite);opacity:.38}
+.nn-inst .onk{fill:var(--c-surface);font-size:8.5px}
 .nn-inst .big{font:600 62px/1 var(--font-outfit);letter-spacing:-.02em}
 .nn-inst .code{font:600 11px/1 var(--font-outfit);letter-spacing:.02em}
 .nn-inst .mono{font:500 10.5px/1 ui-monospace,Menlo,monospace}
-.nn-inst .ink{fill:#17624c;font:700 12px/1 var(--font-body);letter-spacing:.04em}
+.nn-inst .ink{fill:var(--c-accent);font:700 12px/1 var(--font-body);letter-spacing:.04em}
 .nn-inst.i-landlord .sel{transform:translateY(-14px);}
 .nn-inst.i-fare .strike{stroke-dasharray:120;stroke-dashoffset:0}
 .nn-inst.i-fare .paper{}
@@ -91,34 +119,53 @@ input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color:
 .nn-inst.i-park .needle{opacity:0;transform:rotate(var(--a,0deg));transform-origin:120px 56px;}
 .nn-inst.i-park[data-day] .needle{opacity:1}
 .nn-inst.i-park .dd{fill:none}
-.nn-inst.i-park .dd.today{fill:#23a77c}
-.nn-inst.i-subway .ln{fill:none;stroke:#2e3132;stroke-width:5}
-.nn-inst.i-subway .st{fill:#f7f7f5;stroke:#2e3132;stroke-width:1.5}
-.nn-inst.i-subway .train{fill:#23a77c;stroke:#17191a;stroke-width:1.25}
+.nn-inst.i-park .dd.today{fill:var(--c-mint)}
+.nn-inst.i-subway .ln{fill:none;stroke:var(--c-graphite);stroke-width:5}
+.nn-inst.i-subway .st{fill:var(--c-surface);stroke:var(--c-graphite);stroke-width:1.5}
+.nn-inst.i-subway .train{fill:var(--c-mint);stroke:var(--c-ink);stroke-width:1.25}
 .nn-inst.i-subway .tr1{transform:translate(520px,50px)}
 .nn-inst.i-subway .tr2{transform:translate(180px,100px)}
 .nn-inst.i-subway .tr3{transform:translate(560px,172px) rotate(90deg)}
 .nn-inst.i-subway .tr4{transform:translate(610px,148px)}
-.nn-inst.i-airport .rc{fill:#23a77c;stroke:#17191a;stroke-width:1.25}
+.nn-inst.i-airport .rc{fill:var(--c-mint);stroke:var(--c-ink);stroke-width:1.25}
 .nn-inst.i-airport .rc1{transform:translate(352px,34px)}
 .nn-inst.i-airport .rc2{transform:translate(352px,84px)}
 .nn-inst.i-airport .rc3{transform:translate(352px,134px)}
-.nn-inst.i-crowd .p{fill:#2e3132;transform-box:fill-box;transform-origin:center}
-.nn-inst.i-night .arc{fill:none;stroke:#2e3132;stroke-width:6;stroke-linecap:butt;}
-.nn-inst.i-night.open .arc{stroke:#23a77c}
+.nn-inst.i-crowd .p{fill:var(--c-graphite);transform-box:fill-box;transform-origin:center}
+.nn-inst.i-night .arc{fill:none;stroke:var(--c-graphite);stroke-width:6;stroke-linecap:butt;}
+.nn-inst.i-night.open .arc{stroke:var(--c-mint)}
 .nn-inst.i-night .hand{opacity:0;transform:rotate(var(--a,0deg));transform-origin:120px 84px;}
 .nn-inst.i-night[data-t] .hand{opacity:1}
-.nn-inst.i-block .ring{fill:rgba(35,167,124,.1);stroke:#2e3132;stroke-width:1;stroke-dasharray:3 4;transform-box:fill-box;transform-origin:center}
+.nn-inst.i-block .ring{fill:rgba(35,167,124,.1);stroke:var(--c-graphite);stroke-width:1;stroke-dasharray:3 4;transform-box:fill-box;transform-origin:center}
 .nn-inst.i-block .mkr{transform-box:fill-box;transform-origin:center}
 .nn-inst.i-food .card{transform:rotate(-5deg);transform-origin:40px 136px;}
-.nn-inst.i-pit .wf{fill:none;stroke:#23a77c;stroke-width:2.5}
+.nn-inst.i-pit .wf{fill:none;stroke:var(--c-mint);stroke-width:2.5}
 
 /* the hub's search field */
 .nn-field {
   display: flex; align-items: center; gap: 0.5rem;
   border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface);
-  padding: 0.5rem; box-shadow: 0 2px 0 #cfd0ce, 0 10px 24px -18px rgba(23,25,26,.5);
+  padding: 0.5rem; box-shadow: 0 2px 0 var(--c-edge), 0 10px 24px -18px rgba(23,25,26,.5);
 }
 .nn-field:focus-within { border-color: var(--c-graphite); }
 .nn-field input { min-height: 44px; font-size: 1rem; outline: none; }
 .nn-field .nn-key { min-height: 44px; min-width: 44px; border-radius: 0.7rem; }
+
+/* maps and their popups follow the mode */
+[data-mode="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9); }
+[data-mode="dark"] .leaflet-container { background: var(--c-bg); }
+[data-mode="dark"] .leaflet-popup-content-wrapper, [data-mode="dark"] .leaflet-popup-tip,
+[data-mode="dark"] .leaflet-tooltip, [data-mode="dark"] .leaflet-bar a, [data-mode="dark"] .leaflet-control-attribution {
+  background: var(--c-surface) !important; color: var(--c-ink) !important; border-color: var(--c-border) !important;
+}
+[data-mode="dark"] .leaflet-control-attribution a { color: var(--c-muted) !important; }
+
+/* big monitors: same steps as the hub. Everything here is in rem, so it grows together. */
+@media (min-width: 2200px) and (min-height: 1000px) {
+  html { font-size: 118.75%; }
+  .max-w-5xl { max-width: calc(1520px + 3rem); }
+}
+@media (min-width: 3200px) and (min-height: 1150px) {
+  html { font-size: 137.5%; }
+  .max-w-5xl { max-width: calc(1840px + 3rem); }
+}
