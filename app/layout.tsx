@@ -12,9 +12,18 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://nycnow.app"),
   title: "NYC Pitstop — Open Public Bathrooms, LinkNYC Wi-Fi & Charging",
   description:
     "Find the nearest open NYC public restrooms, LinkNYC free Wi-Fi & USB charging kiosks on foot.",
+  // This app also answers on its own domains. nycnow.app is the address search engines should index.
+  alternates: { canonical: "https://nycnow.app/pitstop" },
+  openGraph: {
+    type: "website",
+    siteName: "NYC Now",
+    url: "https://nycnow.app/pitstop",
+    locale: "en_US",
+  },
 };
 
 export default function RootLayout({
