@@ -10,6 +10,10 @@ const MARK =
 
 const MODE_SCRIPT = "(function(){var d=document.documentElement,k=\"nn-mode\";function g(){try{return localStorage.getItem(k)}catch(e){return null}}function a(m){var on=m===\"dark\";if(on)d.setAttribute(\"data-mode\",\"dark\");else d.removeAttribute(\"data-mode\");var t=document.querySelector('meta[name=\"theme-color\"]');if(t)t.setAttribute(\"content\",on?\"#17191a\":\"#e9e9e7\");var b=document.querySelector(\"[data-mode-toggle]\");if(b)b.setAttribute(\"aria-pressed\",String(on))}a(g());document.addEventListener(\"click\",function(e){var b=e.target&&e.target.closest&&e.target.closest(\"[data-mode-toggle]\");if(!b)return;var m=d.getAttribute(\"data-mode\")===\"dark\"?\"light\":\"dark\";try{localStorage.setItem(k,m)}catch(x){}a(m)});window.addEventListener(\"storage\",function(e){if(e.key===k)a(e.newValue)});document.addEventListener(\"DOMContentLoaded\",function(){a(g())})})();";
 
+// Visitor stats, on nycnow.app only. What is and isn't counted lives in one file: nycnow/nn.js.
+const STATS_SCRIPT =
+  'if(location.hostname==="nycnow.app"){var s=document.createElement("script");s.async=true;s.src="/nn.js";document.head.appendChild(s)}';
+
 export const NYCNOW_TOOLS = [
   { group: "Housing", slug: "rent", name: "RentCheck" },
   { group: "Housing", slug: "landlord", name: "Landlord lookup" },
@@ -35,6 +39,7 @@ export default function NycNowBar({ current }: { current: string }) {
       className="sticky top-0 z-[60] w-full border-b border-[var(--c-border)] bg-[var(--c-bg)] text-[var(--c-ink)]"
     >
       <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
+      <script dangerouslySetInnerHTML={{ __html: STATS_SCRIPT }} />
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <a
@@ -93,6 +98,17 @@ export default function NycNowBar({ current }: { current: string }) {
                 </ul>
               </div>
             ))}
+            <div className="col-span-2 flex flex-wrap gap-x-6 border-t border-[var(--c-border)] pt-2 text-[0.875rem] font-medium">
+              <a href={`${HUB}/privacy`} className="flex min-h-11 items-center underline-offset-4 hover:underline">
+                Privacy
+              </a>
+              <a
+                href={`mailto:info@drevic.com?subject=${encodeURIComponent(`NYC Now: problem with ${tool?.name ?? "a tool"}`)}`}
+                className="flex min-h-11 items-center underline-offset-4 hover:underline"
+              >
+                Report a problem
+              </a>
+            </div>
           </div>
         </details>
         </div>
