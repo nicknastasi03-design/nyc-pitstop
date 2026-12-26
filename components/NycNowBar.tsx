@@ -30,6 +30,13 @@ export const NYCNOW_TOOLS = [
   { group: "Neighborhood", slug: "blockwatch", name: "Check My Block" },
   { group: "Neighborhood", slug: "food", name: "FoodSafe" },
   { group: "Neighborhood", slug: "pitstop", name: "PitStop" },
+  { group: "Entertainment", slug: "livemusic", name: "Live Music" },
+  { group: "Entertainment", slug: "happyhour", name: "Happy Hour" },
+  { group: "Entertainment", slug: "freeevents", name: "Free Events" },
+  { group: "Entertainment", slug: "busy", name: "How Busy" },
+  { group: "Entertainment", slug: "museums", name: "Free Museums" },
+  { group: "Entertainment", slug: "markets", name: "Markets" },
+  { group: "Entertainment", slug: "courts", name: "Open Courts" },
 ] as const;
 
 export default function NycNowBar({ current }: { current: string }) {
