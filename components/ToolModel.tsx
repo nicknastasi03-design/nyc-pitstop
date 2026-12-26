@@ -16,7 +16,7 @@ export default function ToolModel({ slug }: { slug: string }) {
     const el = ref.current;
     const film = el?.querySelector("i");
     if (!el || !film) return;
-    if (!matchMedia("(hover: hover) and (pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce), not all and (hover: hover) and (pointer: fine)");
     const area = el.closest<HTMLElement>(".nn-hero") ?? el;
     let now = REST, goal = REST, raf = 0, state = 0;
     const draw = () => {
@@ -28,7 +28,9 @@ export default function ToolModel({ slug }: { slug: string }) {
       else if (goal === REST) el.classList.remove("is-turning");
     };
     const wake = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    const leave = () => { goal = REST; if (state === 2) wake(); };
     const move = (e: PointerEvent) => {
+      if (still.matches) return leave();
       const b = area.getBoundingClientRect();
       goal = Math.max(0, Math.min(FRAMES - 1, ((e.clientX - b.left) / b.width) * (FRAMES - 1)));
       if (state === 0) {
@@ -39,7 +41,6 @@ export default function ToolModel({ slug }: { slug: string }) {
         img.src = src;
       } else if (state === 2) { el.classList.add("is-turning"); wake(); }
     };
-    const leave = () => { goal = REST; if (state === 2) wake(); };
     area.addEventListener("pointermove", move);
     area.addEventListener("pointerleave", leave);
     return () => { area.removeEventListener("pointermove", move); area.removeEventListener("pointerleave", leave); cancelAnimationFrame(raf); };
