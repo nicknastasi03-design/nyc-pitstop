@@ -4,7 +4,7 @@ import { BASE } from "@/lib/base";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import MotionShell from "@/components/MotionShell";
-import ToolDrawing from "@/components/ToolDrawing";
+import ToolModel, { ToolLcd } from "@/components/ToolModel";
 
 const PitstopMap = dynamic(() => import("@/components/PitstopMap"), {
   ssr: false,
@@ -140,7 +140,7 @@ export default function Home() {
     <div className="min-h-screen overflow-x-hidden">
       <MotionShell />
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 space-y-8">
-        <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+        <section className="nn-hero">
           <div className="space-y-3">
             <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
               NYC Street Utility Directory
@@ -155,12 +155,14 @@ export default function Home() {
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
               Live NYC Parks &amp; civic restrooms scored out of 10 for staffing, maintenance, and
-              nearby 311 safety activity—plus LinkNYC charging kiosks.
+              nearby 311 safety activity, plus LinkNYC charging kiosks.
             </p>
           </div>
 
-          <div className="space-y-3">
-            <ToolDrawing className="mb-6 hidden lg:block" />
+          <ToolModel slug="pitstop" />
+          <div className="nn-deck">
+            <ToolLcd label={data?.location.label} value={data && data.feedsOk?.restrooms !== false ? data.restrooms.length : undefined} note={data && data.feedsOk?.restrooms !== false ? "restrooms within 1.5 km" : loading ? "Finding what is near you" : "Search a street, park or station"} busy={loading} />
+            <div className="nn-ctl">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -199,7 +201,7 @@ export default function Home() {
                     });
                   });
                 }}
-                className="inline-flex items-center gap-1 rounded-lg nn-key px-2.5 py-1 text-xs font-semibold text-[var(--c-surface)]"
+                className="nn-k"
               >
                 <Navigation className="h-3 w-3" />
                 GPS
@@ -209,21 +211,22 @@ export default function Home() {
                   key={p.label}
                   type="button"
                   onClick={() => loadPitstops(p)}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                  className={`nn-k ${
                     data?.location.label === p.label
-                      ? "border-[var(--c-accent)] bg-[var(--c-surface-2)] text-[var(--c-ink)]"
-                      : "border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-muted)] hover:bg-[var(--c-surface-2)]"
+                      ? "is-on"
+                      : ""
                   }`}
                 >
                   {p.label}
                 </button>
               ))}
             </div>
+            </div>
           </div>
         </section>
 
         {error && (
-          <div className="rounded-xl border border-[var(--c-bad)] bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
+          <div className="nn-note bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
             {error}
           </div>
         )}
@@ -231,7 +234,7 @@ export default function Home() {
         {data && failedFeeds.length > 0 && (
           <div
             role="status"
-            className="rounded-xl border border-[var(--c-warn)] bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
+            className="nn-note bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
           >
             Some city data didn&apos;t load ({failedFeeds.join(", ")}). Try again in a minute.
           </div>
@@ -251,12 +254,12 @@ export default function Home() {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {filter !== "kiosks" && !s311Down && (
-                  <div className="inline-flex rounded-lg border border-[var(--c-border)] bg-[var(--c-surface)] p-1 text-xs">
+                  <div className="nn-keys justify-self-start">
                     <button
                       type="button"
                       onClick={() => setSortBy("closest")}
-                      className={`rounded-md px-2.5 py-1 font-semibold ${
-                        sortBy === "closest" ? "nn-key text-[var(--c-surface)]" : "text-[var(--c-muted)]"
+                      className={`nn-k ${
+                        sortBy === "closest" ? "is-on" : ""
                       }`}
                     >
                       Closest
@@ -264,8 +267,8 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={() => setSortBy("safest")}
-                      className={`rounded-md px-2.5 py-1 font-semibold ${
-                        sortBy === "safest" ? "nn-key text-[var(--c-surface)]" : "text-[var(--c-muted)]"
+                      className={`nn-k ${
+                        sortBy === "safest" ? "is-on" : ""
                       }`}
                     >
                       Safest (/10)
@@ -273,7 +276,7 @@ export default function Home() {
                   </div>
                 )}
 
-                <div className="inline-flex rounded-lg border border-[var(--c-border)] bg-[var(--c-surface)] p-1 text-xs">
+                <div className="nn-keys justify-self-start">
                   {[
                     { id: "restrooms" as const, label: `Restrooms (${restroomsDown ? "n/a" : data.restrooms.length})` },
                     { id: "open" as const, label: "Open Only" },
@@ -283,8 +286,8 @@ export default function Home() {
                       key={tab.id}
                       type="button"
                       onClick={() => setFilter(tab.id)}
-                      className={`rounded-md px-3 py-1 font-semibold ${
-                        filter === tab.id ? "bg-[var(--c-graphite)] text-[var(--c-surface)]" : "text-[var(--c-muted)]"
+                      className={`nn-k ${
+                        filter === tab.id ? "is-on" : ""
                       }`}
                     >
                       {tab.label}
@@ -296,13 +299,13 @@ export default function Home() {
 
             {filter !== "kiosks" ? (
               restrooms.length === 0 ? (
-                <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] p-6 text-center text-sm text-[var(--c-muted)]">
+                <div className="nn-sheet text-center text-sm text-[var(--c-muted)]">
                   {restroomsDown
                     ? "Restroom data unavailable right now."
                     : "No restrooms found matching this filter right here."}
                 </div>
               ) : (
-                <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)] overflow-hidden">
+                <div className="nn-sheet divide-y divide-[var(--c-border)]">
                   {restrooms.map((r) => {
                     const isOpen = /open|operational/i.test(r.status);
                     const walkMin = Math.max(1, Math.round(r.distMeters / 80));
@@ -365,11 +368,11 @@ export default function Home() {
                 </div>
               )
             ) : kiosksDown ? (
-              <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] p-6 text-center text-sm text-[var(--c-muted)]">
+              <div className="nn-sheet text-center text-sm text-[var(--c-muted)]">
                 LinkNYC kiosk data unavailable right now.
               </div>
             ) : (
-              <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)] overflow-hidden">
+              <div className="nn-sheet divide-y divide-[var(--c-border)]">
                 {kiosks.map((k) => {
                   const walkMin = Math.max(1, Math.round(k.distMeters / 80));
                   return (
