@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { pickAddress, NO_ADDRESS } from "@/lib/address";
 
 export const maxDuration = 30;
 
@@ -89,6 +90,7 @@ export async function GET(request: NextRequest) {
   let lng = parseFloat(sp.get("lng") || "");
   let label = sp.get("label")?.trim() || "Prospect Heights, Brooklyn";
 
+  let missed = false;
   if (q) {
     try {
       const geo = await fetchJson<{
@@ -96,8 +98,9 @@ export async function GET(request: NextRequest) {
           geometry?: { coordinates?: [number, number] };
           properties?: { label?: string };
         }>;
-      }>(`https://geosearch.planninglabs.nyc/v2/search?text=${encodeURIComponent(q)}&size=1`);
-      const feat = geo.features?.[0];
+      }>(`https://geosearch.planninglabs.nyc/v2/search?text=${encodeURIComponent(q)}&size=10`);
+      const feat = pickAddress(q, geo.features);
+      missed = !feat;
       if (feat?.geometry?.coordinates) {
         [lng, lat] = feat.geometry.coordinates;
         label = feat.properties?.label || q;
@@ -106,6 +109,9 @@ export async function GET(request: NextRequest) {
       /* fallback */
     }
   }
+
+  // A typed address we can't place must not turn into another neighborhood's list.
+  if (missed) return NextResponse.json({ error: NO_ADDRESS }, { status: 404 });
 
   if (Number.isNaN(lat) || Number.isNaN(lng)) {
     lat = 40.6775;

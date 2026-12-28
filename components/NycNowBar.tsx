@@ -15,6 +15,11 @@ const STATS_SCRIPT =
   'if(location.hostname==="nycnow.app"){var s=document.createElement("script");s.async=true;s.src="/nn.js";document.head.appendChild(s)}';
 
 export const NYCNOW_TOOLS = [
+  { group: "Every day", slug: "weather", name: "What to Wear" },
+  { group: "Every day", slug: "today", name: "Today in NYC" },
+  { group: "Every day", slug: "trash", name: "Trash Day" },
+  { group: "Every day", slug: "eat", name: "Where to Eat" },
+  { group: "Every day", slug: "cheapeats", name: "Cheap Eats" },
   { group: "Housing", slug: "rent", name: "RentCheck" },
   { group: "Housing", slug: "fairrent", name: "Fair Rent" },
   { group: "Housing", slug: "landlord", name: "Landlord lookup" },
