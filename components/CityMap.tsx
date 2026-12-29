@@ -77,6 +77,7 @@ export default function CityMap({ base, label, me = null, places, lines, miles =
     return () => {
       gone = true;
       window.clearTimeout(timer);
+      setState("wait"); // a new label or page starts a new map, which has to be filled again
       real.current?.map.remove();
       real.current = null;
       el.replaceChildren();
