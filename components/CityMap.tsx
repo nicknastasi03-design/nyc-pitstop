@@ -34,7 +34,8 @@ export default function CityMap({ base, label, me = null, places, lines, miles =
 }) {
   const host = useRef<HTMLDivElement>(null);
   const real = useRef<RealMap | null>(null);
-  const [state, setState] = useState<"wait" | "ready" | "failed">("wait");
+  const [state, setState] = useState<"wait" | "slow" | "ready" | "failed">("wait");
+  const [tries, setTries] = useState(0);
   const [found, setFound] = useState<[number, number] | null>(null);
   const start = me ?? found;
 
@@ -53,10 +54,21 @@ export default function CityMap({ base, label, me = null, places, lines, miles =
     slot.setAttribute("aria-label", label);
     el.appendChild(slot);
     const locate = () => navigator.geolocation?.getCurrentPosition((g) => setFound([g.coords.latitude, g.coords.longitude]), () => alertless(el), { timeout: 10000 });
-    const url = `${window.location.origin}${base}/nnmap/map.js?v=3`;
-    import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url)
-      .then((m) => m.mount(slot, { locate: plain ? undefined : locate, plain }))
+    // Every step has a limit. After 5 seconds the page offers another try and keeps going, so a slow connection still gets its map.
+    const url = `${window.location.origin}${base}/nnmap/map.js?v=4`;
+    const load = (u: string) => import(/* webpackIgnore: true */ /* turbopackIgnore: true */ u);
+    const late = (ms: number) => new Promise<never>((_, no) => window.setTimeout(() => no(new Error("slow")), ms));
+    const slow = () => !gone && setState((s) => (s === "wait" ? "slow" : s));
+    const timer = window.setTimeout(slow, 5000);
+    const code = load(tries ? `${url}&again=${Date.now()}` : url);
+    Promise.race([code, late(9000)])
+      .catch(() => Promise.race([Promise.any([code, load(`${url}&again=${Date.now()}`)]), late(40000)]))
+      .then((m) => {
+        if (gone) throw new Error("gone");
+        return m.mount(slot, { locate: plain ? undefined : locate, plain, slow, gone: () => gone, fresh: tries > 0 });
+      })
       .then((r: RealMap) => {
+        window.clearTimeout(timer);
         if (gone) return r.map.remove();
         real.current = r;
         setState("ready");
@@ -64,11 +76,12 @@ export default function CityMap({ base, label, me = null, places, lines, miles =
       .catch(() => !gone && setState("failed"));
     return () => {
       gone = true;
+      window.clearTimeout(timer);
       real.current?.map.remove();
       real.current = null;
       el.replaceChildren();
     };
-  }, [base, label, plain]);
+  }, [base, label, plain, tries]);
 
   const lat = start?.[0], lng = start?.[1];
   useEffect(() => {
@@ -83,8 +96,21 @@ export default function CityMap({ base, label, me = null, places, lines, miles =
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, selected]);
 
+  const stuck = state === "slow" || state === "failed";
   return (
-    <div ref={host} style={state === "failed" ? { display: "none" } : { position: "relative", minHeight: 420, borderRadius: 14, background: "#111a17" }} />
+    <div style={{ position: "relative" }}>
+      <div ref={host} style={state === "failed" ? { display: "none" } : { position: "relative", minHeight: 420, borderRadius: 14, background: "#111a17" }} />
+      {state !== "ready" && (
+        <div role="status" style={{ ...(state === "failed" ? { padding: "28px 16px" } : { position: "absolute", inset: 0, padding: 16 }), display: "grid", placeContent: "center", justifyItems: "center", gap: 12, textAlign: "center", borderRadius: 14, background: "#111a17", color: "#cfe3da" }}>
+          <p style={{ margin: 0 }}>{state === "wait" ? "Loading the street map" : state === "slow" ? "The street map is slow to load. The rest of the page works without it." : "The street map didn't load. The rest of the page works without it."}</p>
+          {stuck && (
+            <button type="button" onClick={() => { setState("wait"); setTries((n) => n + 1); }} style={{ minHeight: 44, padding: "0 16px", border: 0, borderRadius: 10, background: "#4fe3ad", color: "#06120d", font: "inherit", fontWeight: 600, cursor: "pointer" }}>
+              Try the map again
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
