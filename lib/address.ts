@@ -36,7 +36,7 @@ function split(line: string) {
 const same = (a: string[], b: string[]) => a.join(" ") === b.join(" ");
 const bare = (t: string[]) => (t.length > 1 && SUFFIX.has(t[t.length - 1]) ? t.slice(0, -1) : t);
 
-type Feature = { properties?: { label?: string; name?: string; borough?: string } };
+type Feature = { properties?: { label?: string; name?: string; borough?: string; neighbourhood?: string } };
 
 export function pickAddress<T extends Feature>(query: string, features: T[] | undefined): T | undefined {
   const list = features ?? [];
@@ -53,7 +53,11 @@ export function pickAddress<T extends Feature>(query: string, features: T[] | un
     const got = split((p?.name || p?.label || "").split(",")[0]);
     if (!got || got.house !== typed.house) return false;
     if (boro && p?.borough && p.borough !== boro) return false;
-    return wanted.some((w) => same(w, got.street) || (!SUFFIX.has(w[w.length - 1]) && same(w, bare(got.street))));
+    if (wanted.some((w) => same(w, got.street) || (!SUFFIX.has(w[w.length - 1]) && same(w, bare(got.street))))) return true;
+    // "900 Grand Concourse Bronx": no street type and no comma, so the words after the street must all name this place.
+    if (end > 0 || !same(typed.street.slice(0, got.street.length), got.street)) return false;
+    const place = new Set(tokens([(p?.label || "").split(",").slice(1).join(" "), p?.borough, p?.neighbourhood, "ny nyc"].join(" ")));
+    return typed.street.slice(got.street.length).every((w) => place.has(w) || /^1\d{4}$/.test(w));
   });
   // The same building can be listed as "350 FIFTH AVENUE" and "350 5 AVENUE". City records use the second form.
   const plain = (f: T) => {
