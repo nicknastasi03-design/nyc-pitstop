@@ -29,6 +29,11 @@ interface Restroom {
   locationType: string;
   operator: string;
   status: string;
+  hours?: string;
+  season?: string;
+  accessibility?: string;
+  changingStations?: string;
+  notes?: string;
   menstrualFriendly: boolean;
   lat: number;
   lng: number;
@@ -55,7 +60,7 @@ interface PitstopData {
   location: { label: string; lat: number; lng: number };
   restrooms: Restroom[];
   kiosks: Kiosk[];
-  feedsOk?: { restrooms: boolean; kiosks: boolean; s311: boolean };
+  feedsOk?: { restrooms: boolean; kiosks: boolean; s311?: boolean };
 }
 
 const PRESETS = [
@@ -98,7 +103,26 @@ export default function Tool({ children }: { children?: ReactNode }) {
         });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || "Failed to load pitstops");
-        setData(json as PitstopData);
+        const first = json as PitstopData;
+        setData(first);
+        setLoading(false);
+
+        // Restrooms are on screen. The 311 scores are slower, so they follow.
+        const more = new URLSearchParams({
+          lat: String(first.location.lat),
+          lng: String(first.location.lng),
+          label: first.location.label,
+          safety: "1",
+        });
+        const full: PitstopData | null = await fetch(`${BASE}/api/pitstop?${more}`, { signal: controller.signal })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+        if (controller.signal.aborted) return;
+        setData(
+          full?.feedsOk?.s311 && full.feedsOk.restrooms
+            ? full
+            : { ...first, feedsOk: first.feedsOk && { ...first.feedsOk, s311: false } }
+        );
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return;
         setError(e instanceof Error ? e.message : "Failed to load");
@@ -117,6 +141,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
   const restroomsDown = data?.feedsOk?.restrooms === false;
   const kiosksDown = data?.feedsOk?.kiosks === false;
   const s311Down = data?.feedsOk?.s311 === false;
+  const scored = data?.feedsOk?.s311 === true;
   const failedFeeds = [
     restroomsDown && "public restrooms",
     kiosksDown && "LinkNYC kiosks",
@@ -124,9 +149,9 @@ export default function Tool({ children }: { children?: ReactNode }) {
   ].filter(Boolean) as string[];
 
   const restrooms = [...(data?.restrooms || [])]
-    .filter((r) => (filter === "open" ? r.status.toLowerCase().includes("open") : true))
+    .filter((r) => (filter === "open" ? r.status === "Operational" : true))
     .sort((a, b) =>
-      sortBy === "safest" && !s311Down ? b.safetyScore - a.safetyScore || a.distMeters - b.distMeters : a.distMeters - b.distMeters
+      sortBy === "safest" && scored ? b.safetyScore - a.safetyScore || a.distMeters - b.distMeters : a.distMeters - b.distMeters
     );
   const kiosks = data?.kiosks || [];
 
@@ -143,19 +168,20 @@ export default function Tool({ children }: { children?: ReactNode }) {
         <section className="nn-hero">
           <div className="space-y-3">
             <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
-              NYC Street Utility Directory
+              Restrooms and LinkNYC from NYC Open Data
             </div>
             <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
               <span className="line-mask">
-                <span className="reveal-item">Nearest open bathrooms</span>
+                <span className="reveal-item">Public bathrooms near you in NYC</span>
               </span>{" "}
               <span className="line-mask">
                 <span className="reveal-item">&amp; free Wi-Fi.</span>
               </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
-              Live NYC Parks &amp; civic restrooms scored out of 10 for staffing, maintenance, and
-              nearby 311 safety activity, plus LinkNYC charging kiosks.
+              Find the closest restroom and its listed hours, plus LinkNYC kiosks for free Wi-Fi and
+              phone charging. Most park restrooms are open 8 a.m. to 4 p.m., later in some seasons.
+              NYC Now is not the city or the MTA.
             </p>
           </div>
 
@@ -244,16 +270,17 @@ export default function Tool({ children }: { children?: ReactNode }) {
           <section aria-live="polite" aria-busy={loading} className="space-y-4">
             <PitstopMap
               center={{ lat: data.location.lat, lng: data.location.lng }}
-              items={filter === "kiosks" ? kiosks : restrooms}
+              items={filter === "kiosks" ? kiosks : scored ? restrooms : restrooms.map((r) => ({ ...r, safetyScore: undefined }))}
               selectedId={selectedId}
               onSelect={(id) => setSelectedId(id)}
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs text-[var(--c-muted)]">
                 Within 1.5 km of <strong className="text-[var(--c-ink)]">{data.location.label}</strong>
+                {data.feedsOk && data.feedsOk.s311 === undefined && " · adding safety scores"}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {filter !== "kiosks" && !s311Down && (
+                {filter !== "kiosks" && scored && (
                   <div className="nn-keys justify-self-start">
                     <button
                       type="button"
@@ -279,7 +306,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                 <div className="nn-keys justify-self-start">
                   {[
                     { id: "restrooms" as const, label: `Restrooms (${restroomsDown ? "n/a" : data.restrooms.length})` },
-                    { id: "open" as const, label: "Open Only" },
+                    { id: "open" as const, label: "In service only" },
                     { id: "kiosks" as const, label: `LinkNYC (${kiosksDown ? "n/a" : kiosks.length})` },
                   ].map((tab) => (
                     <button
@@ -307,7 +334,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
               ) : (
                 <div className="nn-sheet divide-y divide-[var(--c-border)]">
                   {restrooms.map((r) => {
-                    const isOpen = /open|operational/i.test(r.status);
+                    const inService = r.status === "Operational";
                     const walkMin = Math.max(1, Math.round(r.distMeters / 80));
                     return (
                       <div
@@ -317,10 +344,10 @@ export default function Tool({ children }: { children?: ReactNode }) {
                           selectedId === r.id ? "bg-[var(--c-surface-2)]" : "hover:bg-[var(--c-bg)]"
                         }`}
                       >
-                        <div className="space-y-1">
+                        <div className="min-w-0 flex-1 basis-64 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="text-sm font-semibold text-[var(--c-ink)]">{r.name}</span>
-                            {!s311Down && (
+                            {scored && (
                               <span
                                 className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[0.6875rem] font-bold ${safetyBadge(
                                   r.safetyLabel
@@ -332,7 +359,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                             )}
                             <span
                               className={`text-[0.8125rem] font-semibold ${
-                                isOpen ? "text-[var(--c-accent)]" : "text-[var(--c-warn)]"
+                                inService ? "text-[var(--c-accent)]" : "text-[var(--c-warn)]"
                               }`}
                             >
                               {r.status}
@@ -340,13 +367,29 @@ export default function Tool({ children }: { children?: ReactNode }) {
                           </div>
                           <div className="text-xs text-[var(--c-muted)]">
                             {r.locationType} · {r.operator}
-                            {!s311Down && r.safetyReasons.length > 0 && ` · ${r.safetyReasons.join(" · ")}`}
+                            {scored && r.safetyReasons.length > 0 && ` · ${r.safetyReasons.join(" · ")}`}
                             {r.menstrualFriendly && (
                               <span className="ml-2 inline-flex items-center gap-0.5 text-[var(--c-accent)]">
                                 <CheckCircle2 className="h-3 w-3" /> Supplies
                               </span>
                             )}
                           </div>
+                          <div className="text-xs text-[var(--c-ink)]">
+                            <span className="font-semibold">Listed hours:</span>{" "}
+                            {r.hours ? r.hours.replace(/\s*\n\s*/g, " · ").replace(/\t/g, " ") : "not listed"}
+                          </div>
+                          {(r.accessibility || r.season || r.changingStations || r.notes) && (
+                            <div className="text-xs text-[var(--c-muted)]">
+                              {[
+                                r.accessibility,
+                                r.season,
+                                r.changingStations?.startsWith("Yes") && `Changing station: ${r.changingStations}`,
+                                r.notes,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </div>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-4 text-xs">
@@ -367,9 +410,9 @@ export default function Tool({ children }: { children?: ReactNode }) {
                   })}
                 </div>
               )
-            ) : kiosksDown ? (
+            ) : kiosksDown || kiosks.length === 0 ? (
               <div className="nn-sheet text-center text-sm text-[var(--c-muted)]">
-                LinkNYC kiosk data unavailable right now.
+                {kiosksDown ? "LinkNYC kiosk data unavailable right now." : "No live LinkNYC kiosks listed right here."}
               </div>
             ) : (
               <div className="nn-sheet divide-y divide-[var(--c-border)]">

@@ -29,10 +29,53 @@ const jsonLd = {
   ],
 };
 
+// Usual hours by restroom type. Sources are linked under the table.
+const HOURS = [
+  { type: "Park", hours: "Most are 8 a.m. to 4 p.m., later seasonally", source: "NYC Parks", url: "https://www.nycgovparks.org/facilities/restrooms" },
+  { type: "Library", hours: "Set by each branch. On the November 4, 2026 list, 182 of 192 operational library restrooms are at branches closed Sunday", source: "City restroom list", url: "https://data.cityofnewyork.us/d/i7jb-7jku" },
+  { type: "Public plaza pilot units", hours: "Daily, 7 a.m. to 10 p.m.", source: "NYC DOT", url: "https://www.nyc.gov/html/dot/html/infrastructure/restrooms.shtml" },
+  { type: "Automatic public toilet", hours: "8 a.m. to 8 p.m.", source: "NYC DOT", url: "https://www.nyc.gov/html/dot/html/infrastructure/restrooms.shtml" },
+  { type: "Subway station (select stations)", hours: "7 a.m. to 7 p.m., closed noon to 1 p.m. for cleaning", source: "MTA", url: "https://www.mta.info/bathrooms" },
+];
+
 /** Server-rendered questions, related tools and structured data, shown above the footer. */
 export default function Faq(): ReactNode {
   return (
     <>
+      <section aria-labelledby="hours-heading" className="mt-14">
+        <h2 id="hours-heading" className="dk-display text-2xl font-semibold sm:text-3xl">
+          NYC public restroom hours by type
+        </h2>
+        <div className="nn-sheet mt-4 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-[var(--c-border)]">
+                <th scope="col" className="px-4 py-3">Restroom</th>
+                <th scope="col" className="px-4 py-3">Usual hours</th>
+                <th scope="col" className="px-4 py-3">Source</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--c-border)]">
+              {HOURS.map((h) => (
+                <tr key={h.type}>
+                  <th scope="row" className="px-4 py-3 align-top font-semibold">{h.type}</th>
+                  <td className="px-4 py-3 align-top text-[var(--c-muted)]">{h.hours}</td>
+                  <td className="px-4 py-3 align-top">
+                    <a href={h.url} className="font-semibold text-[var(--c-accent)] hover:underline">{h.source}</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-sm leading-relaxed text-[var(--c-muted)]">
+          The <a href="https://data.cityofnewyork.us/d/i7jb-7jku" className="font-semibold text-[var(--c-accent)] hover:underline">city restroom list</a>,
+          updated November 4, 2026 and checked December 29, 2026, has 1,100 entries: 998 operational, 74 not operational and 28 closed.
+          Of the operational ones, 872 are year-round and 126 are seasonal. Hours are blank on 90 entries and some contain typos.
+          Heading to a park anyway? <a href="https://nycnow.app/courts" className="font-semibold text-[var(--c-accent)] hover:underline">Open Courts</a> shows
+          sports courts nearby. Taking the train to a station restroom? Check <a href="https://nycsubway.app/" className="font-semibold text-[var(--c-accent)] hover:underline">subway delays</a> first.
+        </p>
+      </section>
       <section aria-labelledby="faq-heading" className="mt-14">
         <h2 id="faq-heading" className="dk-display text-2xl font-semibold sm:text-3xl">
           Questions
@@ -58,7 +101,7 @@ export default function Faq(): ReactNode {
         <ul className="mt-3 space-y-2 text-sm text-[var(--c-muted)]">
           {RELATED.map((r) => (
             <li key={r.slug}>
-              <a href={`https://nycnow.app/${r.slug}`} className="inline-block py-1 font-semibold text-[var(--c-accent)] hover:underline">
+              <a href={r.slug === "subway" ? "https://nycsubway.app/" : `https://nycnow.app/${r.slug}`} className="inline-block py-1 font-semibold text-[var(--c-accent)] hover:underline">
                 {r.name}
               </a>
               : {r.what}

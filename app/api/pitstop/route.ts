@@ -7,9 +7,9 @@ const RESTROOMS_URL = "https://data.cityofnewyork.us/resource/i7jb-7jku.json";
 const LINKNYC_URL = "https://data.cityofnewyork.us/resource/s4kf-3yrf.json";
 const S311_URL = "https://data.cityofnewyork.us/resource/erm2-nwe9.json";
 
-async function fetchJson<T>(url: string): Promise<T> {
+async function fetchJson<T>(url: string, timeoutMs = 7500): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 7500);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       headers: { Accept: "application/json", "User-Agent": "NYCPitstop/1.0" },
@@ -38,20 +38,18 @@ function scoreRestroom(params: {
   nearby311Count: number;
 }) {
   const { status, operator, locationType, menstrualFriendly, nearby311Count } = params;
-  const sLower = status.toLowerCase();
   const opLower = `${operator} ${locationType}`.toLowerCase();
 
   let score = 6.2;
   const reasons: string[] = [];
 
-  if (sLower.includes("open")) {
+  // The city's values: Operational, Not Operational, Closed for Construction, Closed.
+  if (status === "Operational") {
     score += 1.2;
-    reasons.push("Open");
-  } else if (sLower.includes("closed") || sLower.includes("construction")) {
+    reasons.push("In service");
+  } else if (/not operational|closed/i.test(status)) {
     score -= 2.5;
-    reasons.push("Closed/Work");
-  } else {
-    reasons.push(status || "Seasonal");
+    reasons.push("Out of service");
   }
 
   // Staffed / high-visibility civic locations score higher than isolated park stations
@@ -64,7 +62,6 @@ function scoreRestroom(params: {
 
   if (menstrualFriendly) {
     score += 0.8;
-    reasons.push("Maintained");
   }
 
   // Penalize high density of recent 311 safety/sanitation complaints within 250m
@@ -89,6 +86,10 @@ export async function GET(request: NextRequest) {
   let lat = parseFloat(sp.get("lat") || "");
   let lng = parseFloat(sp.get("lng") || "");
   let label = sp.get("label")?.trim() || "Prospect Heights, Brooklyn";
+
+  // 311 can take 20 seconds, so it is only fetched when asked for. The page asks
+  // after the restrooms are already on screen.
+  const withSafety = sp.get("safety") === "1";
 
   let missed = false;
   if (q) {
@@ -127,22 +128,29 @@ export async function GET(request: NextRequest) {
   ).toFixed(5)}`;
 
   const sinceDate = new Date(Date.now() - 30 * 86400 * 1000).toISOString().slice(0, 10);
-  const s311Where = `created_date >= '${sinceDate}' AND ${box}`;
+  // Ask only for the complaint types counted below, so the row limit does not cut off nearby ones.
+  const s311Types = ["homeless", "encampment", "drug", "noise", "sanitation", "disorder", "urinating", "safety", "panhandling"]
+    .map((t) => `lower(complaint_type) like '%${t}%'`)
+    .join(" OR ");
+  const s311Where = `created_date >= '${sinceDate}' AND ${box} AND (${s311Types})`;
 
   const [restRes, linkRes, s311Res] = await Promise.allSettled([
     fetchJson<Array<Record<string, string>>>(
-      `${RESTROOMS_URL}?$where=${encodeURIComponent(box)}&$limit=60`
+      `${RESTROOMS_URL}?$where=${encodeURIComponent(box)}&$limit=500`
     ),
     fetchJson<Array<Record<string, string>>>(
-      `${LINKNYC_URL}?$where=${encodeURIComponent(box)}&$limit=60`
+      `${LINKNYC_URL}?$where=${encodeURIComponent(box)}&$limit=1000`
     ),
-    fetchJson<Array<Record<string, string>>>(
-      `${S311_URL}?$where=${encodeURIComponent(s311Where)}&$limit=120`
-    ),
+    withSafety
+      ? fetchJson<Array<Record<string, string>>>(
+          `${S311_URL}?$select=latitude,longitude,complaint_type&$where=${encodeURIComponent(s311Where)}&$order=created_date%20DESC&$limit=10000`,
+          25000
+        )
+      : Promise.resolve(null),
   ]);
 
   const complaints =
-    s311Res.status === "fulfilled"
+    s311Res.status === "fulfilled" && s311Res.value
       ? s311Res.value
           .map((c) => ({
             lat: parseFloat(c.latitude),
@@ -191,6 +199,11 @@ export async function GET(request: NextRequest) {
               locationType,
               operator,
               status,
+              hours: (r.hours_of_operation || "").trim(),
+              season: r.open || "",
+              accessibility: r.accessibility || "",
+              changingStations: (r.changing_stations || "").replace(/"/g, ""),
+              notes: r.additional_notes || "",
               menstrualFriendly,
               lat: rLat,
               lng: rLng,
@@ -237,12 +250,12 @@ export async function GET(request: NextRequest) {
       feedStatuses: [
         { name: "NYC Public Restrooms", ok: restRes.status === "fulfilled", count: restrooms.length },
         { name: "LinkNYC Wi-Fi Kiosks", ok: linkRes.status === "fulfilled", count: kiosks.length },
-        { name: "311 Safety Signal", ok: s311Res.status === "fulfilled", count: complaints.length },
+        ...(withSafety ? [{ name: "311 Safety Signal", ok: s311Res.status === "fulfilled", count: complaints.length }] : []),
       ],
       feedsOk: {
         restrooms: restRes.status === "fulfilled",
         kiosks: linkRes.status === "fulfilled",
-        s311: s311Res.status === "fulfilled",
+        s311: withSafety ? s311Res.status === "fulfilled" : undefined,
       },
     },
     {

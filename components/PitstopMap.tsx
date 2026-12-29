@@ -29,7 +29,7 @@ export default function PitstopMap({ center, items, selectedId, onSelect }: {
           p: [i.lat, i.lng] as [number, number],
           n: i.name,
           t: i.kind === "restroom" ? [i.safetyScore !== undefined && `Scored ${i.safetyScore}/10`, i.status].filter(Boolean).join(", ") : `LinkNYC Wi-Fi${i.crossStreets ? `, ${i.crossStreets}` : ""}`,
-          c: i.kind === "kiosk" ? "#cfe3da" : s >= 8 ? "#4fe3ad" : s >= 6 ? "#f0c06a" : "#ff8a7d",
+          c: i.kind === "kiosk" || i.safetyScore === undefined ? "#cfe3da" : s >= 8 ? "#4fe3ad" : s >= 6 ? "#f0c06a" : "#ff8a7d",
         };
       }),
     [items]
