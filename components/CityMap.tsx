@@ -45,7 +45,7 @@ export default function CityMap({ base, label, me = null, places, lines, miles =
     if (!document.querySelector("link[data-nnmap]")) {
       const css = document.createElement("link");
       css.rel = "stylesheet";
-      css.href = `${base}/nnmap/map.css`;
+      css.href = `${base}/nnmap/map.css?v=3`;
       css.dataset.nnmap = "1";
       document.head.appendChild(css);
     }
@@ -53,7 +53,7 @@ export default function CityMap({ base, label, me = null, places, lines, miles =
     slot.setAttribute("aria-label", label);
     el.appendChild(slot);
     const locate = () => navigator.geolocation?.getCurrentPosition((g) => setFound([g.coords.latitude, g.coords.longitude]), () => alertless(el), { timeout: 10000 });
-    const url = `${window.location.origin}${base}/nnmap/map.js`;
+    const url = `${window.location.origin}${base}/nnmap/map.js?v=3`;
     import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url)
       .then((m) => m.mount(slot, { locate: plain ? undefined : locate, plain }))
       .then((r: RealMap) => {

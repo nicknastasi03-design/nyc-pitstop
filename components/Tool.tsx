@@ -1,6 +1,7 @@
 "use client";
 
 import { BASE } from "@/lib/base";
+import { steadyFetch } from "@/lib/load";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import MotionShell from "@/components/MotionShell";
@@ -98,7 +99,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
         }
         if (opts.label) params.set("label", opts.label);
 
-        const res = await fetch(`${BASE}/api/pitstop?${params.toString()}`, {
+        const res = await steadyFetch(`${BASE}/api/pitstop?${params.toString()}`, {
           signal: controller.signal,
         });
         const json = await res.json();
