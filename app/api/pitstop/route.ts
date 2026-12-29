@@ -100,14 +100,21 @@ export async function GET(request: NextRequest) {
           properties?: { label?: string };
         }>;
       }>(`https://geosearch.planninglabs.nyc/v2/search?text=${encodeURIComponent(q)}&size=10`);
-      const feat = pickAddress(q, geo.features);
+      let feat = pickAddress(q, geo.features);
+      // For a place name, the search can offer somewhere unrelated: "Grand Central" gave Esplanade Gardens in Harlem.
+      const words = q.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(" ").filter((w) => w.length > 2);
+      const shares = (f?: { properties?: { label?: string } }) => words.some((w) => f?.properties?.label?.toLowerCase().includes(w));
+      if (!/^\d/.test(q) && words.length && !shares(feat)) {
+        const near = await fetchJson<typeof geo>(`https://geosearch.planninglabs.nyc/v2/autocomplete?text=${encodeURIComponent(q)}`);
+        feat = near.features?.find(shares);
+      }
       missed = !feat;
       if (feat?.geometry?.coordinates) {
         [lng, lat] = feat.geometry.coordinates;
         label = feat.properties?.label || q;
       }
     } catch {
-      /* fallback */
+      return NextResponse.json({ error: "The address finder isn't answering. Try again in a moment, or use GPS." }, { status: 502 });
     }
   }
 

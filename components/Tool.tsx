@@ -81,6 +81,10 @@ export default function Tool({ children }: { children?: ReactNode }) {
   const [data, setData] = useState<PitstopData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const errorBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) errorBox.current?.scrollIntoView({ block: "nearest" }); // on a phone it can sit just below the screen
+  }, [error]);
 
   const loadPitstops = useCallback(
     async (opts: { q?: string; lat?: number; lng?: number; label?: string }) => {
@@ -219,14 +223,14 @@ export default function Tool({ children }: { children?: ReactNode }) {
               <button
                 type="button"
                 onClick={() => {
-                  if (!navigator.geolocation) return;
+                  if (!navigator.geolocation) return setError("Location isn't available here. Type a place above.");
                   navigator.geolocation.getCurrentPosition((pos) => {
                     loadPitstops({
                       lat: pos.coords.latitude,
                       lng: pos.coords.longitude,
                       label: "My Current Location",
                     });
-                  });
+                  }, () => setError("Couldn't get your location. Allow it in your browser, or type a place above."), { timeout: 10000, maximumAge: 60000 });
                 }}
                 className="nn-k"
               >
@@ -253,7 +257,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
         </section>
 
         {error && (
-          <div className="nn-note bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
+          <div ref={errorBox} role="alert" className="nn-note bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
             {error}
           </div>
         )}
