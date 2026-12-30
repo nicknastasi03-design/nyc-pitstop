@@ -66,7 +66,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 .dk-display {
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.035em;
@@ -145,7 +145,7 @@ input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color:
 }
 .nn-lcd-l, .nn-lcd-n { font-size: 0.875rem; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow-wrap: anywhere; }
 .nn-lcd-n { color: var(--c-lcd-dim); -webkit-line-clamp: 2; }
-.nn-lcd-v { font: 600 2.375rem/1.05 var(--font-outfit), system-ui, sans-serif; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 0.06em; }
+.nn-lcd-v { font: 600 2.375rem/1.05 var(--font-body), system-ui, sans-serif; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 0.06em; }
 .nn-lcd.is-busy .nn-lcd-v { opacity: 0.45; }
 
 /* keys. A chosen option on the deck is a white key, like N Y C N O W on the keyboard. Mint is for the main action and the reading. */

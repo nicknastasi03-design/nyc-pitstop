@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Outfit } from "next/font/google";
+import { Libre_Franklin } from "next/font/google";
 import "./globals.css";
 import "./nycnow.css";
 import NycNowBar from "@/components/NycNowBar";
 import { SITE } from "@/lib/seo";
 
-const body = Plus_Jakarta_Sans({ variable: "--font-body", subsets: ["latin"] });
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["600"],
-});
+const body = Libre_Franklin({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nycnow.app"),
@@ -36,7 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${body.variable} ${outfit.variable} min-h-screen antialiased`}
+        className={`${body.variable} min-h-screen antialiased`}
       >
         <NycNowBar current="pitstop" />
         {children}
