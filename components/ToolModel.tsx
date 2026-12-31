@@ -1,67 +1,60 @@
-"use client";
-
-// The tool's 3D miniature and the small display on its control deck.
+// The tool's object, its answer, and the loading frame.
 // Source of truth: nycnow/shared/ToolModel.tsx, copied into each app by nycnow/shared/sync.sh.
-// The renders come from nycnow/shared/3d (node render.mjs <slug>) and ship in each app's public/caps.
-import { useEffect, useRef } from "react";
+// The objects are the base-free renders, in each app's public/caps as <slug>-free.webp and <slug>-free-s.webp.
 
-const FRAMES = 15;
-const REST = 7;
+// Pixel sizes of each app's large render, so the browser can pick the right file and nothing shifts.
+const SIZE: Record<string, [number, number]> = {
+  airport: [1200, 1177], blockwatch: [1200, 1020], crowd: [1200, 909], farecheck: [901, 1200], food: [857, 1200], landlord: [1116, 1200],
+  night: [928, 1200], park: [782, 1200], pitstop: [930, 1200], rent: [904, 1200], ticketfight: [1200, 793], towed: [992, 1200],
+};
 
 export default function ToolModel({ slug }: { slug: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  // Turns with the pointer. The frames load on the first move, so phones and reduced motion never fetch them.
-  useEffect(() => {
-    const el = ref.current;
-    const film = el?.querySelector("i");
-    if (!el || !film) return;
-    const still = matchMedia("(prefers-reduced-motion: reduce), not all and (hover: hover) and (pointer: fine)");
-    const area = el.closest<HTMLElement>(".nn-hero") ?? el;
-    let now = REST, goal = REST, raf = 0, state = 0;
-    const draw = () => {
-      raf = 0;
-      now += (goal - now) * 0.16;
-      if (Math.abs(goal - now) < 0.02) now = goal;
-      film.style.backgroundPosition = `${(Math.round(now) / (FRAMES - 1)) * 100}% 0`;
-      if (now !== goal) raf = requestAnimationFrame(draw);
-      else if (goal === REST) el.classList.remove("is-turning");
-    };
-    const wake = () => { if (!raf) raf = requestAnimationFrame(draw); };
-    const leave = () => { goal = REST; if (state === 2) wake(); };
-    const move = (e: PointerEvent) => {
-      if (still.matches) return leave();
-      const b = area.getBoundingClientRect();
-      goal = Math.max(0, Math.min(FRAMES - 1, ((e.clientX - b.left) / b.width) * (FRAMES - 1)));
-      if (state === 0) {
-        state = 1;
-        const src = `/${slug}/caps/${slug}-turn.webp?v=1`;
-        const img = new Image();
-        img.onload = () => { film.style.backgroundImage = `url("${src}")`; state = 2; el.classList.add("is-turning"); wake(); };
-        img.src = src;
-      } else if (state === 2) { el.classList.add("is-turning"); wake(); }
-    };
-    area.addEventListener("pointermove", move);
-    area.addEventListener("pointerleave", leave);
-    return () => { area.removeEventListener("pointermove", move); area.removeEventListener("pointerleave", leave); cancelAnimationFrame(raf); };
-  }, [slug]);
-
+  const [w, h] = SIZE[slug] ?? [1200, 1200];
+  const small = 800 / Math.max(w, h);
+  // How wide the object is actually drawn: it is fitted inside a box about 1.04 as wide as it is tall.
+  const wide = Math.min(1, (w / h) * 0.96);
   return (
-    <div ref={ref} aria-hidden="true" className="nn-model">
+    <div aria-hidden="true" className="nn-model">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/${slug}/caps/${slug}.webp?v=1`} width={800} height={800} alt="" fetchPriority="high" />
-      <i />
+      <img
+        src={`/${slug}/caps/${slug}-free.webp?v=1`}
+        srcSet={`/${slug}/caps/${slug}-free-s.webp?v=1 ${Math.round(w * small)}w, /${slug}/caps/${slug}-free.webp?v=1 ${w}w`}
+        sizes={`(min-width: 900px) ${Math.round(480 * wide)}px, (min-width: 600px) ${Math.round(380 * wide)}px, ${Math.round(310 * wide)}px`}
+        width={w}
+        height={h}
+        alt=""
+        fetchPriority="high"
+      />
     </div>
   );
 }
 
-// Without a value the display shows two dashes. It never shows a clock: this is where the answer goes.
+// The answer, in big type. Without a value it shows two dashes. It never shows a clock: this is where the answer goes.
 export function ToolLcd({ label, value, note, busy }: { label?: string; value?: string | number | null; note: string; busy?: boolean }) {
   return (
     <div className={`nn-lcd ${busy ? "is-busy" : ""}`}>
-      {label && <span className="nn-lcd-l">{label}</span>}
+      {label && <span className="nn-lcd-l" data-motion-read="">{label}</span>}
       <span className="nn-lcd-v">{value ?? "--"}</span>
-      <span className="nn-lcd-n">{note}</span>
+      <span className="nn-lcd-n" data-motion-read="">{note}</span>
+    </div>
+  );
+}
+
+// app/loading.tsx renders this. The object is in the first paint, so it can travel over from the homepage.
+export function ToolLoading({ slug, title }: { slug: string; title: string }) {
+  return (
+    <div className="mx-auto max-w-5xl px-4 sm:px-6" aria-busy="true">
+      <div className="nn-hero">
+        <div>
+          <div className="nn-h1">{title}</div>
+        </div>
+        <ToolModel slug={slug} />
+        <div className="nn-deck">
+          <div className="nn-lcd">
+            <span className="nn-lcd-n">Loading</span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
-import { Libre_Franklin } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 import "./nycnow.css";
 import NycNowBar from "@/components/NycNowBar";
 import { SITE } from "@/lib/seo";
 
-const body = Libre_Franklin({ variable: "--font-body", subsets: ["latin"] });
+const body = Archivo({ variable: "--font-body", subsets: ["latin"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nycnow.app"),
@@ -25,12 +25,21 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description, images: ["https://nycnow.app/og.png"] },
 };
 
+export const viewport: Viewport = { themeColor: "#94d4ff" };
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="stylesheet" href="/pitstop/motion.css?v=1" />
+        {/* plain script, not next/script: the page-to-page move starts before first paint */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/pitstop/motion.js?v=1" />
+      </head>
       <body
+        data-cat="neighborhood"
         className={`${body.variable} min-h-screen antialiased`}
       >
         <NycNowBar current="pitstop" />

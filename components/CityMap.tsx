@@ -46,7 +46,7 @@ export default function CityMap({ base, label, me = null, places, lines, miles =
     if (!document.querySelector("link[data-nnmap]")) {
       const css = document.createElement("link");
       css.rel = "stylesheet";
-      css.href = `${base}/nnmap/map.css?v=3`;
+      css.href = `${base}/nnmap/map.css?v=4`;
       css.dataset.nnmap = "1";
       document.head.appendChild(css);
     }
@@ -55,7 +55,7 @@ export default function CityMap({ base, label, me = null, places, lines, miles =
     el.appendChild(slot);
     const locate = () => navigator.geolocation?.getCurrentPosition((g) => setFound([g.coords.latitude, g.coords.longitude]), () => alertless(el), { timeout: 10000 });
     // Every step has a limit. After 5 seconds the page offers another try and keeps going, so a slow connection still gets its map.
-    const url = `${window.location.origin}${base}/nnmap/map.js?v=4`;
+    const url = `${window.location.origin}${base}/nnmap/map.js?v=8`;
     const load = (u: string) => import(/* webpackIgnore: true */ /* turbopackIgnore: true */ u);
     const late = (ms: number) => new Promise<never>((_, no) => window.setTimeout(() => no(new Error("slow")), ms));
     const slow = () => !gone && setState((s) => (s === "wait" ? "slow" : s));
@@ -100,12 +100,12 @@ export default function CityMap({ base, label, me = null, places, lines, miles =
   const stuck = state === "slow" || state === "failed";
   return (
     <div style={{ position: "relative" }}>
-      <div ref={host} style={state === "failed" ? { display: "none" } : { position: "relative", minHeight: 420, borderRadius: 14, background: "#111a17" }} />
+      <div ref={host} style={state === "failed" ? { display: "none" } : { position: "relative", minHeight: 420, background: "color-mix(in srgb, var(--c, #45dca8) 16%, var(--paper, #fff))" }} />
       {state !== "ready" && (
-        <div role="status" style={{ ...(state === "failed" ? { padding: "28px 16px" } : { position: "absolute", inset: 0, padding: 16 }), display: "grid", placeContent: "center", justifyItems: "center", gap: 12, textAlign: "center", borderRadius: 14, background: "#111a17", color: "#cfe3da" }}>
+        <div role="status" style={{ ...(state === "failed" ? { padding: "28px 16px" } : { position: "absolute", inset: 0, padding: 16 }), display: "grid", placeContent: "center", justifyItems: "center", gap: 12, textAlign: "center", background: "color-mix(in srgb, var(--c, #45dca8) 16%, var(--paper, #fff))", color: "var(--ink, #0f1214)" }}>
           <p style={{ margin: 0 }}>{state === "wait" ? "Loading the street map" : state === "slow" ? "The street map is slow to load. The rest of the page works without it." : "The street map didn't load. The rest of the page works without it."}</p>
           {stuck && (
-            <button type="button" onClick={() => { setState("wait"); setTries((n) => n + 1); }} style={{ minHeight: 44, padding: "0 16px", border: 0, borderRadius: 10, background: "#4fe3ad", color: "#06120d", font: "inherit", fontWeight: 600, cursor: "pointer" }}>
+            <button type="button" onClick={() => { setState("wait"); setTries((n) => n + 1); }} style={{ minHeight: 44, padding: "0 16px", border: 0, borderRadius: 10, background: "var(--c, #45dca8)", color: "var(--on, #032a1c)", font: "inherit", fontWeight: 600, cursor: "pointer" }}>
               Try the map again
             </button>
           )}

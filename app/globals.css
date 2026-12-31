@@ -57,3 +57,6 @@ button:active {
 @media (prefers-reduced-motion: reduce) {
   .film-grain { display: none; }
 }
+
+/* room between a long answer and the object under it */
+.nn-hero .nn-lcd { margin-bottom: 14px; }

@@ -22,16 +22,14 @@ export default function PitstopMap({ center, items, selectedId, onSelect }: {
 }) {
   const places = useMemo(
     () =>
-      items.map((i) => {
-        const s = i.safetyScore || 0;
-        return {
-          id: i.id,
-          p: [i.lat, i.lng] as [number, number],
-          n: i.name,
-          t: i.kind === "restroom" ? [i.safetyScore !== undefined && `Scored ${i.safetyScore}/10`, i.status].filter(Boolean).join(", ") : `LinkNYC Wi-Fi${i.crossStreets ? `, ${i.crossStreets}` : ""}`,
-          c: i.kind === "kiosk" || i.safetyScore === undefined ? "#cfe3da" : s >= 8 ? "#4fe3ad" : "#a9aeaf",
-        };
-      }),
+      // Two shapes, both in the category colour: solid for in service, hollow for closed or out. No score colours.
+      items.map((i) => ({
+        id: i.id,
+        p: [i.lat, i.lng] as [number, number],
+        n: i.name,
+        t: i.kind === "restroom" ? [i.safetyScore !== undefined && `Scored ${i.safetyScore}/10`, i.status].filter(Boolean).join(", ") : `LinkNYC Wi-Fi${i.crossStreets ? `, ${i.crossStreets}` : ""}`,
+        on: i.kind === "kiosk" || i.status === "Operational",
+      })),
     [items]
   );
   const me = useMemo(() => [center.lat, center.lng] as [number, number], [center.lat, center.lng]);

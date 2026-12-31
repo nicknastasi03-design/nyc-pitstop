@@ -1,226 +1,277 @@
-/* NYC Now shared look. Source of truth: nycnow/shared/nycnow.css.
-   Copied into each tool by nycnow/shared/sync.sh and imported after globals.css, so it wins. */
-:root,
-[data-theme] {
+/* NYC Now shared look, "City signs". Source of truth: nycnow/shared/nycnow.css.
+   Copied into each tool by nycnow/shared/sync.sh and imported after globals.css, so it wins.
+   Each category owns one flat ground (<body data-cat="...">); everything standing on it is mixed from that ground.
+   Motion (key press, gliding choice, changing answer, menu, page to page) is motion.css and motion.js. */
+
+:root {
   color-scheme: light;
-  --c-bg: #e9e9e7;
-  --c-surface: #f7f7f5;
-  --c-surface-2: #dededb;
-  --c-ink: #17191a;
-  --c-muted: #565a5c;
-  --c-subtle: #5f6365;
-  --c-accent: #17624c;
-  --c-accent-ink: #f7f7f5;
-  --c-accent-soft: rgba(35, 167, 124, 0.14);
-  --c-mint: #23a77c;
-  --c-mint-lit: #45dca8;
-  --c-graphite: #2e3132;
-  --c-border: #c4c5c3;
-  --c-ring-track: #d3d4d1;
-  --c-ok: #17624c;
-  --c-ok-soft: #d8ebe3;
-  --c-warn: #7a4d00;
-  --c-warn-soft: #f3e6c8;
-  --c-bad: #a3281f;
-  --c-bad-soft: #f4dcd8;
-  --c-radius: 0.875rem;
-  --c-edge: #cfd0ce;
-  --c-key-edge: #17191a;
-  --c-key-hover: #3a3e3f;
-  --c-case: #303436; --c-case-edge: #17191a; --c-case-ink: #eceeec; --c-case-dim: #c2c7c5;
-  --c-pad: #24272a; --c-cap: #43484b; --c-cap-edge: rgba(0, 0, 0, 0.28); --c-cap-on: #f4f4f1; --c-cap-on-edge: rgba(23, 25, 26, 0.22); --c-cap-on-ink: #17191a;
-  --c-go: #45dca8; --c-go-edge: #17624c; --c-go-ink: #0f1a16;
-  --c-lcd: #0d1412; --c-lcd-dim: #9cc4b5; --c-well: #d6d7d4; --c-key: #f7f7f5; --c-key-lip: #b9bbb8; --c-shade: rgba(23, 25, 26, 0.28);
+  --paper: #fff; --ink: #0f1214; --mute: #545b61; --rule: #d9dee1; --mint: #45dca8;
+  --ease: cubic-bezier(.2, .8, .2, 1);
 }
-/* dark: the same roles, inverted. Set by the switch in the bar (shared/mode.js), remembered per visitor. */
-:root[data-mode="dark"] {
-  color-scheme: dark;
-  --c-bg: #17191a;
-  --c-surface: #212425;
-  --c-surface-2: #2d3132;
-  --c-ink: #f1f1ee;
-  --c-muted: #a9aeaf;
-  --c-subtle: #a0a5a6;
-  --c-accent: #45dca8;
-  --c-accent-ink: #17191a;
-  --c-accent-soft: rgba(69, 220, 168, 0.16);
-  --c-graphite: #e4e5e2;
-  --c-border: #3b4041;
-  --c-ring-track: #3b4041;
-  --c-ok: #45dca8;
-  --c-ok-soft: #1b3a30;
-  --c-warn: #f0c069;
-  --c-warn-soft: #3b3019;
-  --c-bad: #ff9d92;
-  --c-bad-soft: #432523;
-  --c-edge: #0d0e0f;
-  --c-key-edge: #a6a8a4;
-  --c-key-hover: #ffffff;
-  --c-case: #292d2f; --c-case-edge: #0b0c0c; --c-well: #101213; --c-key: #373c3e; --c-key-lip: #0d0e0f; --c-shade: rgba(0, 0, 0, 0.6);
+:root[data-mode="dark"] { color-scheme: dark; --paper: #0c0e0f; --ink: #f2f4f3; --mute: #a6adb1; --rule: #2b3033; }
+
+/* ---------- the six grounds ---------- */
+[data-cat="everyday"] { --c: #45dca8; --on: #032a1c; --key: #7ce9c3; --edge: #1c9c6f; --sel: #032a1c; --selt: #8ff5cf; --deep: #096b48; --shade: #1fa674; }
+[data-cat="driving"] { --c: #ffd60f; --on: #241b00; --key: #ffe570; --edge: #c29f00; --sel: #241b00; --selt: #ffe04a; --deep: #6b5600; --shade: #d5ac00; }
+[data-cat="transit"] { --c: #1747bd; --on: #fff; --key: #2b5bd0; --edge: #0b2a78; --sel: #fff; --selt: #0e2f86; --deep: #1747bd; --shade: #0c2f84; }
+[data-cat="housing"] { --c: #006c47; --on: #fff; --key: #0b7d55; --edge: #00432c; --sel: #fff; --selt: #005437; --deep: #006c47; --shade: #00462e; }
+[data-cat="neighborhood"] { --c: #94d4ff; --on: #052440; --key: #c0e6ff; --edge: #4c9fd8; --sel: #052440; --selt: #b5e1ff; --deep: #09578c; --shade: #57ace5; }
+[data-cat="going"] { --c: #ff86c2; --on: #380220; --key: #ffb1d8; --edge: #d44c93; --sel: #380220; --selt: #ffbbdd; --deep: #a80f62; --shade: #d8468f; }
+[data-mode="dark"] [data-cat="everyday"] { --c: #0a4a34; --on: #effff8; --key: #10603f; --edge: #04291c; --sel: #55eab6; --selt: #03281b; --deep: #55eab6; --shade: #032318; }
+[data-mode="dark"] [data-cat="driving"] { --c: #4d3d00; --on: #fff6c7; --key: #635000; --edge: #2c2300; --sel: #ffd60f; --selt: #241b00; --deep: #ffd60f; --shade: #261e00; }
+[data-mode="dark"] [data-cat="transit"] { --c: #0d2870; --on: #f0f4ff; --key: #173a94; --edge: #061440; --sel: #a9c2ff; --selt: #08174a; --deep: #8fb0ff; --shade: #051238; }
+[data-mode="dark"] [data-cat="housing"] { --c: #053a27; --on: #eafff5; --key: #0a5137; --edge: #011f14; --sel: #7fe0b6; --selt: #022317; --deep: #62d6a5; --shade: #011a11; }
+[data-mode="dark"] [data-cat="neighborhood"] { --c: #0a3d60; --on: #eaf7ff; --key: #11527f; --edge: #042238; --sel: #94d4ff; --selt: #052440; --deep: #94d4ff; --shade: #031e31; }
+[data-mode="dark"] [data-cat="going"] { --c: #560a36; --on: #ffeef6; --key: #74154c; --edge: #31031e; --sel: #ff9ccd; --selt: #380220; --deep: #ff8fc6; --shade: #2a0219; }
+
+/* ---------- the names the apps already use, on paper ---------- */
+body[data-cat], body[data-cat] [data-theme] {
+  --c-bg: var(--paper); --c-surface: var(--paper); --c-surface-2: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  --c-ink: var(--ink); --c-muted: var(--mute); --c-subtle: var(--mute); --c-border: var(--rule);
+  --c-accent: var(--deep); --c-accent-ink: var(--paper); --c-accent-soft: color-mix(in srgb, var(--c) 18%, var(--paper));
+  --c-mint: var(--mint); --c-mint-lit: var(--mint); --c-graphite: var(--ink); --c-ring-track: var(--rule);
+  --c-ok: #0b6b4b; --c-ok-soft: #dcf2e8; --c-warn: #6e4a00; --c-warn-soft: #fbefc9; --c-bad: #a3221a; --c-bad-soft: #fbe3e0;
+  --c-radius: .75rem; --c-edge: var(--rule); --c-key-edge: var(--ink); --c-key-hover: var(--ink); --c-field: #80888d;
 }
-html { background: var(--c-bg); }
+[data-mode="dark"] body[data-cat], [data-mode="dark"] body[data-cat] [data-theme] {
+  --c-ok: #55eab6; --c-ok-soft: #0f3327; --c-warn: #ffd873; --c-warn-soft: #332a0c; --c-bad: #ffa49a; --c-bad-soft: #3d1c19; --c-field: #6d767c;
+}
+
+html { background: var(--paper); }
 body {
-  background: var(--c-bg);
-  color: var(--c-ink);
-  font-family: var(--font-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
-.dk-display {
+main h1, main h2, main h3, .dk-display {
   font-family: var(--font-body), system-ui, sans-serif;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-stretch: 82%;
+  font-weight: 830;
+  letter-spacing: -.01em;
+  text-wrap: balance;
 }
-.font-mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
-/* line-mask clips the headline reveal: leave room for descenders */
-.line-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.dk-display { line-height: 1.02; }
+.font-mono, main .font-mono { font-family: var(--font-body), system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+main .text-\[0\.625rem\], main .text-\[0\.6875rem\], main .text-xs { font-size: .8125rem; line-height: 1.45; }
+/* older load-in effects in the apps: nothing rises or drifts by itself */
+.reveal-item { opacity: 1 !important; transform: none !important; }
+.line-mask { overflow: visible; }
 .film-grain { display: none; }
 .field { background: var(--c-surface); }
-
-/* graphite keycap: every primary button */
-.nn-key {
-  background: var(--c-graphite);
-  color: var(--c-surface);
-  box-shadow: inset 0 -2px 0 var(--c-key-edge);
-  transition: background-color 0.15s, box-shadow 0.12s, transform 0.12s;
-}
-.nn-key:hover { background: var(--c-key-hover); }
-.nn-key:active { box-shadow: inset 0 -1px 0 var(--c-key-edge); }
-
-::selection { background: var(--c-mint-lit); color: #17191a; }
-:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
-input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--c-mint); }
+::selection { background: var(--mint); color: #032a1c; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--deep); }
 @media (pointer: coarse) {
   main button, main summary, main a.nn-key, main select { min-height: 44px; }
 }
 
-/* the hub's search field */
-.nn-field {
-  display: flex; align-items: center; gap: 0.5rem;
-  border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface);
-  padding: 0.5rem; box-shadow: 0 2px 0 var(--c-edge);
+/* ================= the bar ================= */
+.nn-top { position: sticky; top: 0; z-index: 60; background: var(--c); color: var(--on); }
+.nn-top-in { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 60px; max-width: calc(1240px + 3rem); margin-inline: auto; padding-inline: 16px; }
+.nn-brand, .nn-top-r { display: flex; align-items: center; min-width: 0; }
+.nn-brand a { display: flex; align-items: center; min-height: 44px; white-space: nowrap; }
+.nn-home { gap: 9px; font-size: 1.25rem; font-weight: 800; font-stretch: 85%; line-height: 1; }
+.nn-home img { border-radius: 23%; }
+.nn-by { gap: .28em; padding: 3px 8px 0 7px; font-size: .8125rem; font-weight: 500; }
+.nn-by b { font-weight: 750; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.nn-top-r { gap: 8px; flex: none; }
+.nn-mode { width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
+.nn-menu { position: relative; }
+.nn-menu summary { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 2px; font-size: .9375rem; font-weight: 750; white-space: nowrap; cursor: pointer; list-style: none; }
+.nn-menu summary::-webkit-details-marker { display: none; }
+.nn-menu summary svg { transition: transform .2s var(--ease); }
+.nn-menu[open] summary svg { transform: rotate(180deg); }
+.nn-top :focus-visible { outline-color: var(--on); }
+
+/* all tools, grouped by category colour */
+.nn-pad {
+  position: absolute; right: -4px; top: calc(100% + 6px); width: min(36rem, calc(100vw - 20px)); max-height: calc(100dvh - 76px); overflow: auto; overscroll-behavior: contain;
+  background: var(--paper); color: var(--ink); border-radius: 18px; box-shadow: 0 0 0 2px var(--ink); transform-origin: calc(100% - 40px) 0;
 }
-.nn-field:focus-within { border-color: var(--c-graphite); }
+.nn-grp { background: var(--c); color: var(--on); padding: 10px 8px 6px; }
+.nn-grp p { margin: 0 6px 4px; font-size: 1.25rem; font-weight: 850; font-stretch: 76%; line-height: 1.1; }
+.nn-grp ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 2px; margin: 0; padding: 0; list-style: none; }
+.nn-grp a { display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 44px; padding: 4px 2px 6px; border-radius: 12px; font-size: .8125rem; font-weight: 750; font-stretch: 88%; line-height: 1.15; text-align: center; }
+.nn-grp img { width: 4.25rem; height: auto; aspect-ratio: 1; }
+.nn-grp a:hover { background: var(--key); }
+.nn-grp a:active img { transform: translateY(3px); }
+.nn-grp a[aria-current] { background: var(--sel); color: var(--selt); }
+.nn-grp :focus-visible { outline-color: var(--on); outline-offset: -2px; }
+.nn-pad-foot { display: flex; flex-wrap: wrap; gap: 0 24px; padding: 4px 14px; font-size: .875rem; font-weight: 650; }
+.nn-pad-foot a { display: flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+.nn-pad-foot a:hover { text-decoration: underline; }
+@media (min-width: 640px) { .nn-grp ul { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* ================= the frame: the colour holds the question, the answer, the object and the keys ================= */
+.max-w-5xl { max-width: calc(1240px + 3rem); }
+main:has(> .nn-hero) { padding-top: 0; }
+.nn-hero {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "answer" "stand" "controls" "lede";
+  background: var(--c); color: var(--on); border-image: linear-gradient(var(--c) 0 0) fill 0 / 0 / 0 100vmax; /* one paint across the full width, so no hairline at the edges */
+  padding-bottom: 26px; margin-bottom: 28px;
+  --c-ink: var(--on); --c-muted: var(--on); --c-subtle: var(--on); --c-accent: var(--on); --c-bg: var(--c); --c-surface: var(--key); --c-surface-2: var(--key); --c-border: var(--edge); --c-graphite: var(--on);
+}
+main > .nn-hero + * { margin-top: 0 !important; }
+/* the first block's parts, and the deck's parts, are placed by the grid above; the markup order stays */
+.nn-hero > :first-child, .nn-hero > .nn-deck { display: contents; }
+.nn-hero > :first-child > * { margin: 0 !important; min-width: 0; }
+.nn-hero > :first-child > :not(h1):not(.nn-h1):not(p) { display: none; }
+.nn-hero :is(h1, .nn-h1) { grid-area: head; margin: 2px 0 14px !important; font-size: 1.1875rem; line-height: 1.2; font-stretch: 90%; font-weight: 750; letter-spacing: 0; color: var(--on); }
+.nn-hero > :first-child > p:has(~ p) { display: none; }
+.nn-hero > :first-child > p { grid-area: lede; margin-top: 22px !important; max-width: 36rem; font-size: .9375rem; line-height: 1.5; font-weight: 500; color: var(--on); }
+.nn-hero :focus-visible { outline-color: var(--on); }
+.nn-hero a:not([class*="nn-"]), .nn-ctl a { color: var(--on); font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+
+/* the answer. The old "display" is now just big type on the ground. */
+.nn-lcd { grid-area: answer; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; min-height: 10.5rem; color: var(--on); }
+.nn-lcd-v {
+  display: block; order: 0; font-size: clamp(3rem, 15.2vw, 3.9rem); line-height: .92; font-weight: 860; font-stretch: 76%; letter-spacing: -.012em;
+  font-variant-numeric: tabular-nums; text-wrap: balance; overflow-wrap: break-word; padding-bottom: .04em;
+}
+.nn-lcd-n { order: 1; margin-top: 12px; max-width: 30rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
+.nn-lcd-n:empty { display: none; }
+.nn-lcd-l { order: 2; margin-top: 2px; max-width: 30rem; font-size: 1.0625rem; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.nn-lcd.is-busy .nn-lcd-v { opacity: .65; }
+
+/* the object, on a flat shadow of its own ground */
+.nn-model { grid-area: stand; justify-self: center; position: relative; width: min(84%, 310px); aspect-ratio: 1.04; margin: 0 0 22px; }
+.nn-model img {
+  position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 0 0 5%; object-fit: contain; object-position: 50% 100%;
+  background: radial-gradient(closest-side, var(--shade) 94%, transparent) no-repeat 50% 98% / 80% 19%;
+}
+[data-cat="everyday"] .nn-model img { filter: drop-shadow(0 0 1px rgba(3, 42, 28, .55)); }
+
+/* controls: keys cut from the ground */
+.nn-ctl { grid-area: controls; display: grid; gap: 16px; align-content: start; min-width: 0; }
+.nn-deck > :not(.nn-lcd):not(.nn-ctl) { grid-column: 1 / -1; }
+.nn-ctl label, .nn-ctl label > span:first-child, .nn-ctl legend { color: var(--on); font-weight: 750; }
+.nn-hero .nn-field { position: relative; min-height: 60px; gap: 0; padding: 5px; border: 0; border-radius: 14px; background: var(--key); box-shadow: 0 3px 0 var(--edge); }
+.nn-hero .nn-field > svg { display: none; }
+.nn-hero .nn-field:focus-within { outline: 3px solid var(--on); outline-offset: 2px; }
+.nn-hero .nn-field input { width: 100%; min-width: 0; min-height: 50px; padding-inline: 11px 6px; font-size: 1.0625rem; font-weight: 650; text-overflow: ellipsis; color: var(--on); background: none; border: 0; box-shadow: none; outline: none; }
+.nn-hero .nn-field .nn-key { flex: none; align-self: stretch; min-height: 50px; min-width: 76px; padding-inline: 16px; border-radius: 10px; box-shadow: none; font-size: 1rem; }
+.nn-hero input::placeholder { color: var(--on); opacity: .94; font-weight: 500; }
+.nn-hero :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(.nn-field *) {
+  min-height: 54px; min-width: 0; max-width: 100%; border: 0; border-radius: 12px; padding-inline: 14px; background-color: var(--key); color: var(--on); font-size: 1rem; font-weight: 700; box-shadow: 0 3px 0 var(--edge);
+}
+.nn-hero select:not(.nn-field select) {
+  appearance: none; padding-right: 34px !important; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, var(--on) 50%), linear-gradient(-45deg, transparent 50%, var(--on) 50%);
+  background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%; background-size: 6px 6px; background-repeat: no-repeat;
+}
+.nn-hero option, .nn-hero optgroup { color: #0f1214; background: #fff; }
+
+/* ---------- keys ---------- */
+.nn-keys { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; padding-bottom: 3px; }
+.nn-keys.is-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nn-hero .nn-keys:not(.is-grid):not(.is-list) > .nn-k { flex: 1 1 auto; }
+.nn-keys.is-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.nn-keys.is-list > .nn-k { justify-content: flex-start; text-align: left; font-stretch: 92%; }
+.nn-label { margin: 0 0 -8px; font-size: .9375rem; font-weight: 750; line-height: 1.2; }
+.nn-k {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 48px; padding: 2px .875rem; border: 0; border-radius: 12px;
+  font-family: var(--font-body), system-ui, sans-serif; font-size: .9375rem; font-weight: 750; font-stretch: 88%; line-height: 1.15; cursor: pointer;
+  --k: color-mix(in srgb, var(--c) 22%, var(--paper)); --k-edge: color-mix(in srgb, var(--c) 62%, var(--paper));
+  background: var(--k); color: var(--ink); box-shadow: 0 3px 0 var(--k-edge);
+  transition: transform .12s, box-shadow .12s, background-color .15s, color .2s;
+}
+.nn-k:active { transform: translateY(3px); box-shadow: 0 0 0 var(--k-edge); }
+.nn-k.is-on, .nn-k[aria-selected="true"], .nn-k[aria-pressed="true"] { background: var(--c); color: var(--on); box-shadow: 0 0 0 var(--k-edge); transform: translateY(3px); }
+[data-mode="dark"] .nn-k { --k: color-mix(in srgb, var(--c) 55%, var(--paper)); --k-edge: #000; }
+[data-mode="dark"] .nn-k.is-on, [data-mode="dark"] .nn-k[aria-selected="true"], [data-mode="dark"] .nn-k[aria-pressed="true"] { background: var(--sel); color: var(--selt); }
+.nn-hero .nn-k { min-height: 52px; font-size: 1rem; background: var(--key); color: var(--on); box-shadow: 0 3px 0 var(--edge); }
+.nn-hero .nn-k:active { box-shadow: 0 0 0 var(--edge); }
+.nn-hero .nn-k.is-on, .nn-hero .nn-k[aria-selected="true"], .nn-hero .nn-k[aria-pressed="true"] { background: var(--sel); color: var(--selt); box-shadow: 0 0 0 var(--edge); }
+
+/* the main action */
+.nn-key { border: 0; background: var(--c); color: var(--on); box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 60%, #000); font-weight: 800; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+a.nn-key, button.nn-key { color: var(--on); }
+.nn-key:hover { opacity: 1; }
+.nn-key:active { transform: translateY(3px); box-shadow: none; }
+.nn-key:disabled { cursor: default; transform: none; }
+[data-mode="dark"] .nn-key { background: var(--sel); color: var(--selt); box-shadow: 0 3px 0 var(--edge); }
+[data-mode="dark"] a.nn-key, [data-mode="dark"] button.nn-key { color: var(--selt); }
+.nn-hero .nn-key, .nn-hero a.nn-key, .nn-hero button.nn-key { background: var(--sel); color: var(--selt); box-shadow: 0 3px 0 var(--edge); }
+
+/* error and warning boxes: on the ground they are part of the sign, on paper a flat tint */
+.nn-note { border-radius: 12px; font-weight: 600; }
+.nn-hero .nn-note { margin: 0; padding: 12px 0 2px; border: 0; border-top: 4px solid var(--on); border-radius: 0; background: none; color: var(--on); font-size: 1rem; line-height: 1.45; }
+
+/* fields off the ground (results, forms further down): tinted from the category colour, like the keys */
+main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(.nn-hero *):not(.nn-field *), .nn-field:not(.nn-hero *) {
+  border: 0; border-radius: 12px; background-color: color-mix(in srgb, var(--c) 22%, var(--paper)); color: var(--ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 62%, var(--paper));
+}
+[data-mode="dark"] main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(.nn-hero *):not(.nn-field *), [data-mode="dark"] .nn-field:not(.nn-hero *) {
+  background-color: color-mix(in srgb, var(--c) 45%, var(--paper)); box-shadow: 0 3px 0 #000;
+}
+main :is(input, textarea):not(.nn-hero *)::placeholder { color: var(--ink); opacity: .72; }
+.nn-field { display: flex; align-items: center; gap: .5rem; padding: 4px; }
+.nn-field:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
 .nn-field input { min-height: 44px; font-size: 1rem; outline: none; }
-.nn-field .nn-key { min-height: 44px; min-width: 44px; border-radius: 0.7rem; }
+.nn-field .nn-key { min-height: 44px; min-width: 44px; border-radius: 8px; }
+
+/* a chart or map panel. Same paper as the sheet, no second surface. */
+.nn-screen { --c-surface: var(--paper); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+
+/* ================= the sheet: plain paper, ruled ================= */
+.nn-sheet { border-top: 4px solid var(--ink); }
+.nn-sheet:not([class*="divide-y"]) { padding: 18px 0 8px; }
+.nn-sheet[class*="divide-y"] > * { padding-inline: 0; border-color: var(--rule); }
+[class*="space-y"] > .nn-sheet + .nn-sheet { margin-top: 2.5rem; }
+.nn-sheet summary { padding-inline: 0; min-height: 44px; }
+.nn-sheet.is-lead { border-top-width: 10px; border-color: var(--c); }
+main section > h2, main h2.dk-display { font-size: 2rem; line-height: 1.02; }
+main section[aria-labelledby] { border-top: 4px solid var(--ink); padding-top: 18px; }
+main section[aria-labelledby] > .nn-sheet { border-top: 1px solid var(--rule); padding-top: 0; }
+main :is(p, li, td):not(.nn-hero *) a:not([class*="nn-"]) { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 3px; text-underline-offset: 3px; color: var(--ink); }
+[data-mode="dark"] main :is(p, li, td):not(.nn-hero *) a:not([class*="nn-"]) { text-decoration-color: var(--deep); }
 
 /* maps and their popups follow the mode */
-[data-mode="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9); }
-[data-mode="dark"] .leaflet-container { background: var(--c-bg); }
+[data-mode="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.9); }
+[data-mode="dark"] .leaflet-container { background: var(--paper); }
 [data-mode="dark"] .leaflet-popup-content-wrapper, [data-mode="dark"] .leaflet-popup-tip,
 [data-mode="dark"] .leaflet-tooltip, [data-mode="dark"] .leaflet-bar a, [data-mode="dark"] .leaflet-control-attribution {
-  background: var(--c-surface) !important; color: var(--c-ink) !important; border-color: var(--c-border) !important;
+  background: var(--paper) !important; color: var(--ink) !important; border-color: var(--rule) !important;
 }
-[data-mode="dark"] .leaflet-control-attribution a { color: var(--c-muted) !important; }
+[data-mode="dark"] .leaflet-control-attribution a { color: var(--mute) !important; }
 
-/* ---- Each tool is a module of the homepage keyboard: a miniature, a deck of controls and a display ---- */
-.max-w-5xl { max-width: calc(1240px + 3rem); }
-.nn-hero { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; align-items: start; padding-bottom: 0.75rem; }
-.nn-hero > .nn-deck { grid-column: 1 / -1; }
-.nn-hero h1 { font-size: clamp(1.75rem, 8vw, 3.25rem); line-height: 1; letter-spacing: -0.04em; text-wrap: balance; }
-.nn-hero > .nn-deck { margin-top: 1.25rem; }
-.nn-model { position: relative; width: 7.25rem; aspect-ratio: 1; margin: -0.5rem 0 0 -0.375rem; }
-.nn-model img, .nn-model i { position: absolute; inset: 0; width: 100%; height: 100%; }
-.nn-model i { background: 50% 0 / 1500% 100% no-repeat; opacity: 0; }
-.nn-model.is-turning i { opacity: 1; }
-.nn-model.is-turning img { opacity: 0; }
-
-.nn-deck {
-  position: relative; display: grid; gap: 0.875rem; padding: 0.875rem; border-radius: 1.375rem; color: var(--c-case-ink);
-  background: var(--c-case);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 0 var(--c-case-edge);
-}
-.nn-ctl { display: grid; gap: 0.75rem; align-content: center; min-width: 0; }
-.nn-ctl { --c-subtle: var(--c-case-dim); }
-.nn-ctl .nn-field, .nn-ctl ul { --c-subtle: var(--c-muted); }
-.nn-ctl a, .nn-ctl a[class] { color: var(--c-mint-lit); min-height: 2.5rem; }
-.nn-ctl label, .nn-ctl label > span:first-child { color: var(--c-case-ink); }
-.nn-ctl .nn-field, .nn-ctl .field, .nn-ctl select { border-color: var(--c-case-edge); color: var(--c-ink); }
-.nn-ctl .nn-field { box-shadow: none; }
-.nn-ctl .nn-field input { text-overflow: ellipsis; min-width: 0; }
-
-.nn-lcd {
-  display: grid; align-content: center; gap: 0.25rem; min-height: 7rem; min-width: 0; padding: 0.875rem 1.125rem; border-radius: 0.875rem; background: var(--c-lcd);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6); color: var(--c-mint-lit);
-}
-.nn-lcd-l, .nn-lcd-n { font-size: 0.875rem; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow-wrap: anywhere; }
-.nn-lcd-n { color: var(--c-lcd-dim); -webkit-line-clamp: 2; }
-.nn-lcd-v { font: 600 2.375rem/1.05 var(--font-body), system-ui, sans-serif; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 0.06em; }
-.nn-lcd.is-busy .nn-lcd-v { opacity: 0.45; }
-
-/* keys. A chosen option on the deck is a white key, like N Y C N O W on the keyboard. Mint is for the main action and the reading. */
-.nn-keys { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 4px; border-radius: 0.875rem; background: var(--c-well); max-width: 100%; }
-.nn-keys.is-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.nn-k {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.5rem; padding: 0 0.875rem 2px; border: 0; border-radius: 0.65rem;
-  font: 600 0.84375rem/1.15 var(--font-body), system-ui, sans-serif; color: var(--c-ink); background: var(--c-key); box-shadow: inset 0 -2px 0 var(--c-key-lip); cursor: pointer;
-  transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s;
-}
-.nn-k:hover { background: color-mix(in srgb, var(--c-key) 90%, var(--c-ink)); }
-.nn-k:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 var(--c-key-lip); }
-.nn-k.is-on, .nn-k[aria-selected="true"] { background: var(--c-graphite); color: var(--c-surface); box-shadow: inset 0 -1px 0 var(--c-key-edge); }
-.nn-deck .nn-keys { background: rgba(0, 0, 0, 0.22); flex-wrap: nowrap; }
-.nn-deck .nn-keys .nn-k { white-space: nowrap; }
-.nn-deck .nn-k { color: var(--c-case-ink); background: var(--c-cap); box-shadow: inset 0 -2px 0 var(--c-cap-edge); }
-.nn-deck .nn-k:hover { background: color-mix(in srgb, var(--c-cap) 86%, #fff); }
-.nn-deck .nn-k:active { box-shadow: inset 0 -1px 0 var(--c-cap-edge); }
-.nn-deck .nn-k.is-on, [data-mode="dark"] .nn-k.is-on, [data-mode="dark"] .nn-k[aria-selected="true"] { background: var(--c-cap-on); color: var(--c-cap-on-ink); box-shadow: inset 0 -2px 0 var(--c-cap-on-edge); }
-.nn-deck :focus-visible { outline-color: var(--c-mint-lit); }
-.nn-deck .nn-key { background: var(--c-go); color: var(--c-go-ink); box-shadow: inset 0 -2px 0 var(--c-go-edge); }
-.nn-deck .nn-key:hover { background: color-mix(in srgb, var(--c-go) 86%, #fff); opacity: 1; }
-
-/* a larger display, for a chart or map. It carries its own dark values. */
-.nn-screen { --c-surface: #0d1412; --c-surface-2: #1b2824; --c-ink: #e8f3ee; --c-muted: #9cc4b5; --c-subtle: #9cc4b5; --c-border: rgba(156, 196, 181, 0.3); --c-accent: #45dca8; border-radius: 0.875rem; background: #0d1412; color: #e8f3ee; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6); }
-
-/* results: ruled sheets on the page itself, not boxes on top of it */
-.nn-sheet { border-top: 1px solid var(--c-ink); }
-.nn-sheet:not([class*="divide-y"]) { padding: 1.125rem 0 0.5rem; }
-.nn-sheet[class*="divide-y"] > * { padding-inline: 0.25rem; border-color: var(--c-border); }
-.nn-sheet[class*="divide-y"] > div:hover { background: color-mix(in srgb, var(--c-ink) 4%, transparent); }
-[class*="space-y"] > .nn-sheet + .nn-sheet { margin-top: 2rem; }
-.nn-sheet summary { padding-inline: 0.25rem; }
-.nn-sheet.is-lead { border-top-width: 4px; border-color: var(--c-mint); }
-.nn-note { border-radius: 0.875rem; }
-main h2.dk-display { letter-spacing: -0.03em; }
-main .font-mono { font-family: var(--font-body), system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; }
-main .text-\[0\.625rem\], main .text-\[0\.6875rem\], main .text-xs { font-size: 0.8125rem; line-height: 1.45; }
-
-/* the All tools menu is the homepage's key pad */
-.nn-pad { background: var(--c-pad); color: var(--c-case-ink); border-radius: 1.25rem; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px var(--c-case-edge), 0 24px 44px -18px rgba(0, 0, 0, 0.6); }
-.nn-pad-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem 0.25rem; }
-.nn-pad-grid a { display: grid; justify-items: center; align-content: start; gap: 0.125rem; padding: 0.375rem 0.125rem 0.5rem; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 600; line-height: 1.2; text-align: center; min-width: 0; }
-.nn-pad-grid img { width: 100%; max-width: 5.25rem; height: auto; aspect-ratio: 1; transition: transform 0.12s; }
-.nn-pad-grid a:hover { background: rgba(255, 255, 255, 0.08); }
-.nn-pad-grid a:active img { transform: translateY(4px); }
-.nn-pad-grid a[aria-current] { box-shadow: inset 0 0 0 2px var(--c-mint-lit); }
-.nn-pad :focus-visible { outline-color: var(--c-mint-lit); }
-
-@media (min-width: 640px) {
-  .nn-pad-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .nn-deck { padding: 1rem; gap: 1rem; }
-}
+@media (min-width: 600px) { .nn-model { width: 380px; } }
 @media (min-width: 900px) {
-  .nn-hero { grid-template-columns: minmax(0, 1fr) 17rem; align-items: center; }
-  .nn-hero > :first-child { padding-bottom: 1.25rem; }
-  .nn-hero > .nn-model { width: 17rem; margin: -2rem 0 -1.125rem; align-self: end; }
-  .nn-hero h1 { font-size: clamp(2.75rem, 4.4vw, 4rem); }
-  .nn-hero > .nn-deck { margin-top: 0; }
-  .nn-deck { grid-template-columns: minmax(0, 1fr) minmax(0, 21rem); }
-  .nn-deck.is-strip { grid-template-columns: minmax(0, 1fr); }
-  .nn-deck.is-strip .nn-lcd { grid-template-columns: auto minmax(0, 1fr); column-gap: 1.75rem; min-height: 5.5rem; }
-  .nn-deck.is-strip .nn-lcd-v { grid-row: 1 / 3; align-self: center; font-size: 3rem; }
-  .nn-deck.is-strip .nn-lcd-l { grid-column: 2; align-self: end; }
-  .nn-deck.is-strip .nn-lcd-n { grid-column: 2; }
-  .nn-ctl { order: -1; }
+  .nn-top-in { padding-inline: 24px; }
+  .nn-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); grid-template-areas: "head stand" "answer stand" "controls stand" "lede stand"; grid-template-rows: auto auto auto 1fr; column-gap: 56px; padding-bottom: 40px; margin-bottom: 40px; }
+  .nn-hero :is(h1, .nn-h1) { margin: 16px 0 14px !important; font-size: 1.375rem; }
+  .nn-lcd { min-height: 13rem; }
+  .nn-lcd-v { font-size: clamp(4rem, 6.4vw, 5.25rem); }
+  .nn-model { width: 100%; max-width: 480px; align-self: start; margin: 36px 0 0; }
 }
-@media (prefers-reduced-motion: reduce) { .nn-k, .nn-key, .nn-pad-grid img { transition: none; } }
+@media (max-width: 379px) {
+  .nn-top-in { padding-inline: 14px; gap: 4px; }
+  .nn-home { font-size: 1.125rem; gap: 7px; }
+  .nn-by { font-size: .75rem; padding-inline: 5px 4px; }
+  .nn-top-r { gap: 0; }
+  .nn-menu summary { font-size: .875rem; gap: 5px; }
+  .nn-hero .nn-k { font-size: .9375rem; font-stretch: 78%; padding-inline: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nn-k, .nn-key, .nn-menu summary svg { transition: none !important; }
+}
 
 /* big monitors: same steps as the hub. Everything here is in rem, so it grows together. */
 @media (min-width: 2200px) and (min-height: 1000px) {
   html { font-size: 118.75%; }
-  .max-w-5xl { max-width: calc(1760px + 3rem); }
+  .max-w-5xl, .nn-top-in { max-width: calc(1760px + 3rem); }
 }
 @media (min-width: 3200px) and (min-height: 1150px) {
   html { font-size: 137.5%; }
-  .max-w-5xl { max-width: calc(2240px + 3rem); }
+  .max-w-5xl, .nn-top-in { max-width: calc(2240px + 3rem); }
 }
+
+/* room between a long answer and the object under it */
+.nn-hero .nn-lcd { margin-bottom: 14px; }
+/* links drawn by the map keep the map's own style, not the page's underline */
+main .nnmap a:not([class*="nn-"]) { border-bottom: 0; text-decoration: none !important; background: none; box-shadow: none; }
+/* in the dark, the ground colour is too deep to draw a line with */
+[data-mode="dark"] .nn-sheet.is-lead { border-color: var(--deep); }
+[data-mode="dark"] main :is(p, li, td):not(.nn-hero *) a:not([class*="nn-"]) { text-decoration-color: var(--deep); }
