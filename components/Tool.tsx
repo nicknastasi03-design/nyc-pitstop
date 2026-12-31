@@ -1,6 +1,7 @@
 "use client";
 
 import { BASE } from "@/lib/base";
+import { closedNow } from "@/lib/hours";
 import { steadyFetch } from "@/lib/load";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
@@ -71,6 +72,13 @@ const PRESETS = [
   { label: "Times Square", lat: 40.758, lng: -73.9855 },
   { label: "Williamsburg", lat: 40.7143, lng: -73.9614 },
 ];
+
+// Feet up to 1,000, then miles. 80 m is about a minute's walk.
+const distance = (m: number) => {
+  const ft = Math.round((m * 3.28084) / 10) * 10;
+  const walk = Math.max(1, Math.round(m / 80));
+  return `${ft < 1000 ? `${ft} ft` : `${(m / 1609.344).toFixed(1)} mi`} · ${walk} min walk`;
+};
 
 export default function Tool({ children }: { children?: ReactNode }) {
   const [query, setQuery] = useState("");
@@ -153,8 +161,12 @@ export default function Tool({ children }: { children?: ReactNode }) {
     s311Down && "311 safety signal",
   ].filter(Boolean) as string[];
 
+  // What the card and the map say: the city's status, unless the listed hours say the doors are shut.
+  const statusNow = (r: Restroom) => (r.status === "Operational" && closedNow(r.hours || "") ? "Closed now" : r.status);
+  const shut = (data?.restrooms || []).filter((r) => statusNow(r) !== "Operational").length;
+
   const restrooms = [...(data?.restrooms || [])]
-    .filter((r) => (filter === "open" ? r.status === "Operational" : true))
+    .filter((r) => (filter === "open" ? statusNow(r) === "Operational" : true))
     .sort((a, b) =>
       sortBy === "safest" && scored ? b.safetyScore - a.safetyScore || a.distMeters - b.distMeters : a.distMeters - b.distMeters
     );
@@ -162,8 +174,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
   function safetyBadge(label: Restroom["safetyLabel"]) {
     if (label === "High Safety") return "bg-[var(--c-ok-soft)] text-[var(--c-accent)] border-[var(--c-ok)]/30";
-    if (label === "Moderate") return "bg-[var(--c-warn-soft)] text-[var(--c-warn)] border-[var(--c-warn)]";
-    return "bg-[var(--c-bad-soft)] text-[var(--c-bad)] border-[var(--c-bad)]";
+    return "bg-[var(--c-surface-2)] text-[var(--c-muted)] border-[var(--c-border)]";
   }
 
   return (
@@ -192,7 +203,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
           <ToolModel slug="pitstop" />
           <div className="nn-deck">
-            <ToolLcd label={data?.location.label} value={data && data.feedsOk?.restrooms !== false ? data.restrooms.length : undefined} note={data && data.feedsOk?.restrooms !== false ? "restrooms within 1.5 km" : loading ? "Finding what is near you" : "Search a street, park or station"} busy={loading} />
+            <ToolLcd label={data?.location.label} value={data && data.feedsOk?.restrooms !== false ? data.restrooms.length : undefined} note={data && data.feedsOk?.restrooms !== false ? `restrooms within 0.9 miles${shut ? `, ${shut} closed now` : ""}` : loading ? "Finding what is near you" : "Search a street, park or station"} busy={loading} />
             <div className="nn-ctl">
             <form
               onSubmit={(e) => {
@@ -275,13 +286,13 @@ export default function Tool({ children }: { children?: ReactNode }) {
           <section aria-live="polite" aria-busy={loading} className="space-y-4">
             <PitstopMap
               center={{ lat: data.location.lat, lng: data.location.lng }}
-              items={filter === "kiosks" ? kiosks : scored ? restrooms : restrooms.map((r) => ({ ...r, safetyScore: undefined }))}
+              items={filter === "kiosks" ? kiosks : restrooms.map((r) => ({ ...r, status: statusNow(r), safetyScore: scored ? r.safetyScore : undefined }))}
               selectedId={selectedId}
               onSelect={(id) => setSelectedId(id)}
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs text-[var(--c-muted)]">
-                Within 1.5 km of <strong className="text-[var(--c-ink)]">{data.location.label}</strong>
+                Within 0.9 miles of <strong className="text-[var(--c-ink)]">{data.location.label}</strong>
                 {data.feedsOk && data.feedsOk.s311 === undefined && " · adding safety scores"}
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -303,7 +314,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                         sortBy === "safest" ? "is-on" : ""
                       }`}
                     >
-                      Safest (/10)
+                      Safest
                     </button>
                   </div>
                 )}
@@ -339,8 +350,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
               ) : (
                 <div className="nn-sheet divide-y divide-[var(--c-border)]">
                   {restrooms.map((r) => {
-                    const inService = r.status === "Operational";
-                    const walkMin = Math.max(1, Math.round(r.distMeters / 80));
+                    const status = statusNow(r);
                     return (
                       <div
                         key={r.id}
@@ -364,10 +374,10 @@ export default function Tool({ children }: { children?: ReactNode }) {
                             )}
                             <span
                               className={`text-[0.8125rem] font-semibold ${
-                                inService ? "text-[var(--c-accent)]" : "text-[var(--c-warn)]"
+                                status === "Operational" ? "text-[var(--c-accent)]" : status === "Closed now" ? "text-[var(--c-muted)]" : "text-[var(--c-warn)]"
                               }`}
                             >
-                              {r.status}
+                              {status}
                             </span>
                           </div>
                           <div className="text-xs text-[var(--c-muted)]">
@@ -399,13 +409,13 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
                         <div className="flex items-center gap-4 text-xs">
                           <span className="font-mono text-[var(--c-muted)]">
-                            {r.distMeters}m (~{walkMin}m walk)
+                            {distance(r.distMeters)}
                           </span>
                           <a
                             href={`https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}&travelmode=walking`}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-bold text-[var(--c-accent)] hover:underline"
+                            className="inline-flex min-h-11 items-center px-2 font-bold text-[var(--c-accent)] hover:underline"
                           >
                             Walk →
                           </a>
@@ -422,7 +432,6 @@ export default function Tool({ children }: { children?: ReactNode }) {
             ) : (
               <div className="nn-sheet divide-y divide-[var(--c-border)]">
                 {kiosks.map((k) => {
-                  const walkMin = Math.max(1, Math.round(k.distMeters / 80));
                   return (
                     <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                       <div>
@@ -436,13 +445,13 @@ export default function Tool({ children }: { children?: ReactNode }) {
                       </div>
                       <div className="flex items-center gap-4 text-xs">
                         <span className="font-mono text-[var(--c-muted)]">
-                          {k.distMeters}m (~{walkMin}m walk)
+                          {distance(k.distMeters)}
                         </span>
                         <a
                           href={`https://www.google.com/maps/dir/?api=1&destination=${k.lat},${k.lng}&travelmode=walking`}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-bold text-[var(--c-accent)] hover:underline"
+                          className="inline-flex min-h-11 items-center px-2 font-bold text-[var(--c-accent)] hover:underline"
                         >
                           Walk →
                         </a>

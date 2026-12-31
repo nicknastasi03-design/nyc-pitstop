@@ -46,6 +46,9 @@ export const NYCNOW_TOOLS = [
   { group: "Entertainment", slug: "courts", name: "Open Courts" },
 ] as const;
 
+// Shorter names for the bar, where a phone has room for about nine letters.
+const CRUMB: Record<string, string> = { blockwatch: "My Block", landlord: "Landlord", towed: "Towed", subway: "Subway" };
+
 export default function NycNowBar({ current }: { current: string }) {
   const tool = NYCNOW_TOOLS.find((t) => t.slug === current);
   return (
@@ -69,7 +72,7 @@ export default function NycNowBar({ current }: { current: string }) {
           {tool && (
             <span className="flex min-w-0 items-center gap-2.5 text-[0.9375rem] font-medium text-[var(--c-muted)]">
               <span aria-hidden="true">/</span>
-              <span className="truncate">{tool.name}</span>
+              <span className="truncate">{CRUMB[current] ?? tool.name}</span>
             </span>
           )}
         </div>
