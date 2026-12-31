@@ -36,9 +36,79 @@ function split(line: string) {
 const same = (a: string[], b: string[]) => a.join(" ") === b.join(" ");
 const bare = (t: string[]) => (t.length > 1 && SUFFIX.has(t[t.length - 1]) ? t.slice(0, -1) : t);
 
+// Text that names another state, or a ZIP outside the city. GeoSearch ignores both and answers with the
+// nearest-named NYC building ("1 Main St, Hoboken, NJ" comes back as 1 Main Street, Manhattan).
+const STATE_CODES = new Set("al ak az ar ca co ct dc de fl ga hi ia id il in ks ky la ma md me mi mn mo ms mt nc nd ne nh nj nm nv oh ok or pa ri sc sd tn tx ut va vt wa wi wv wy".split(" "));
+// New York is left out on purpose. Several of these are also NYC street names, so position matters.
+const STATE_NAMES = new Set(("alabama,alaska,arizona,arkansas,california,colorado,connecticut,delaware,florida,georgia,hawaii,idaho,illinois,indiana,iowa,kansas,kentucky,louisiana,maine,maryland,massachusetts,michigan,minnesota,mississippi,missouri,montana,nebraska,nevada,new hampshire,new jersey,new mexico,north carolina,north dakota,ohio,oklahoma,oregon,pennsylvania,puerto rico,rhode island,south carolina,south dakota,tennessee,texas,utah,vermont,virginia,washington,west virginia,wisconsin,wyoming").split(","));
+const STREET_TYPES = new Set([...SUFFIX, "broadway", "concourse", "bowery", "way", "walk", "loop", "turnpike", "crescent", "circle", "alley"]);
+// 100-104 and 111-114, 116 are the boroughs. In 110 only the ZIPs that reach into Queens count.
+const NYC_ZIP = /^(10[0-4]\d\d|1100[145]|11040|11[1-46]\d\d)$/;
+
+const isType = (w: string) => STREET_TYPES.has(WORDS[w] || w);
+const hasWord = (words: string[]) => words.some((w) => !/^\d[\d-]*$/.test(w));
+
+export function outsideNyc(query: string): boolean {
+  const parts = query
+    .toLowerCase()
+    .replace(/\./g, "")
+    .replace(/(\b(apt|apartment|unit|suite|ste)\b|#)[ #]*[\w-]+(\s+(fl|floor)\b)?/g, " ") // "Apt 4 FL" is a floor, not Florida
+    .replace(/\b(\d+(st|nd|rd|th)?|ground|top|basement)\s+(fl|floor)\b/g, " ")
+    .split(",")
+    .map((p) => p.replace(/[^a-z0-9' -]+/g, " ").split(/\s+/).filter(Boolean))
+    .filter((p) => p.length);
+
+  const end = parts[parts.length - 1];
+  if (end) {
+    if (end.slice(-2).join(" ") === "united states") end.splice(-2);
+    else if (end[end.length - 1] === "usa" || end[end.length - 1] === "us") end.pop();
+    if (!end.length) parts.pop();
+  }
+
+  for (let i = 0; i < parts.length; i++) {
+    for (let j = parts[i].length - 1; j >= 0; j--) {
+      const m = parts[i][j].match(/^(\d{5})(-\d{4})?$/);
+      // A first number, or one with a street after it, is a house number.
+      if (!m || (i === 0 && j === 0) || parts[i].slice(j + 1).some(isType)) continue;
+      if (!NYC_ZIP.test(m[1])) return true;
+      parts[i].splice(j, 1);
+    }
+  }
+
+  const kept = parts.filter((p) => p.length);
+  const last = kept[kept.length - 1];
+  if (!last) return false;
+
+  const size = [3, 2, 1].find((n) => {
+    if (last.length < n) return false;
+    const tail = last.slice(-n).join(" ");
+    return STATE_NAMES.has(tail) || (n === 1 && STATE_CODES.has(tail));
+  });
+  if (!size) return false;
+  const state = last.slice(-size).join(" ");
+  const before = last.slice(0, -size);
+  // "Ct" is also Court, "NE" is also northeast, and single-word state names are also streets.
+  const unsure = state === "ct" || state === "ne" || (size === 1 && STATE_NAMES.has(state));
+  if (size === 1 && STATE_NAMES.has(state) && /^(fort|mount)$/.test(before[before.length - 1] ?? "")) return false;
+
+  const streetPart = kept.length === 1 || /^\d/.test(last[0]) || before.some(isType);
+  if (!streetPart) {
+    if (before.length || (state !== "ct" && state !== "ne")) return true;
+    return kept.length > 2 || (state === "ct" && kept[0].some(isType)); // a town in between, or "1 Main St, CT"
+  }
+  if (!hasWord(before)) return false; // "100 New Jersey" is a house number and a street
+  if (!unsure) return true;
+  // There has to be a street and then a town before it: "1 Main St Stamford CT", not "12 Lane Cove Ct".
+  const type = before.findIndex((w, i) => isType(w) && hasWord(before.slice(0, i)));
+  return type >= 0 && type < before.length - 1;
+}
+
+export const OUTSIDE_NYC = "That address is outside New York City. These tools cover the five boroughs only.";
+
 type Feature = { properties?: { label?: string; name?: string; borough?: string; neighbourhood?: string } };
 
 export function pickAddress<T extends Feature>(query: string, features: T[] | undefined): T | undefined {
+  if (outsideNyc(query)) return undefined;
   const list = features ?? [];
   const typed = split(query.split(",")[0].replace(/[\s,]+(apt|unit|#|fl|floor)\b.*$/i, ""));
   if (!typed) return list[0]; // a park, station or landmark: trust GeoSearch's order

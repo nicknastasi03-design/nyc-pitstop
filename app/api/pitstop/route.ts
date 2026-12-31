@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { pickAddress, NO_ADDRESS } from "@/lib/address";
+import { pickAddress } from "@/lib/address";
 
 export const maxDuration = 30;
 
@@ -119,7 +119,7 @@ export async function GET(request: NextRequest) {
   }
 
   // A typed address we can't place must not turn into another neighborhood's list.
-  if (missed) return NextResponse.json({ error: NO_ADDRESS }, { status: 404 });
+  if (missed) return NextResponse.json({ error: "Couldn't find that place in NYC. Try a street, a park or a subway station." }, { status: 404 });
 
   if (Number.isNaN(lat) || Number.isNaN(lng)) {
     lat = 40.6775;

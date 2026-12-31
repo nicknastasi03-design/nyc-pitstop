@@ -3,6 +3,7 @@
 import { BASE } from "@/lib/base";
 import { closedNow } from "@/lib/hours";
 import { steadyFetch } from "@/lib/load";
+import { nice, niceAddress } from "@/lib/names";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import MotionShell from "@/components/MotionShell";
@@ -115,6 +116,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
           signal: controller.signal,
         });
         const json = await res.json();
+        if (res.status === 404) setData(null); // not found: don't leave the last place's list up
         if (!res.ok) throw new Error(json.error || "Failed to load pitstops");
         const first = json as PitstopData;
         setData(first);
@@ -170,7 +172,8 @@ export default function Tool({ children }: { children?: ReactNode }) {
     .sort((a, b) =>
       sortBy === "safest" && scored ? b.safetyScore - a.safetyScore || a.distMeters - b.distMeters : a.distMeters - b.distMeters
     );
-  const kiosks = data?.kiosks || [];
+  // The city files kiosk addresses in capitals.
+  const kiosks = (data?.kiosks || []).map((k) => ({ ...k, name: k.name === "LinkNYC Kiosk" ? "LinkNYC kiosk" : nice(k.name), crossStreets: nice(k.crossStreets) }));
 
   function safetyBadge(label: Restroom["safetyLabel"]) {
     if (label === "High Safety") return "bg-[var(--c-ok-soft)] text-[var(--c-accent)] border-[var(--c-ok)]/30";
@@ -203,7 +206,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
           <ToolModel slug="pitstop" />
           <div className="nn-deck">
-            <ToolLcd label={data?.location.label} value={data && data.feedsOk?.restrooms !== false ? data.restrooms.length : undefined} note={data && data.feedsOk?.restrooms !== false ? `restrooms within 0.9 miles${shut ? `, ${shut} closed now` : ""}` : loading ? "Finding what is near you" : "Search a street, park or station"} busy={loading} />
+            <ToolLcd label={data ? niceAddress(data.location.label) : undefined} value={data && data.feedsOk?.restrooms !== false ? data.restrooms.length : loading ? "Checking" : data ? "Not available" : "Where are you?"} note={data && data.feedsOk?.restrooms !== false ? `restrooms within 0.9 miles${shut ? `, ${shut} closed now` : ""}` : loading ? "Finding what is near you" : data ? "The restroom list didn't load. Try again." : "Search a street, park or station"} busy={loading} />
             <div className="nn-ctl">
             <form
               onSubmit={(e) => {
@@ -239,7 +242,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                     loadPitstops({
                       lat: pos.coords.latitude,
                       lng: pos.coords.longitude,
-                      label: "My Current Location",
+                      label: "My current location",
                     });
                   }, () => setError("Couldn't get your location. Allow it in your browser, or type a place above."), { timeout: 10000, maximumAge: 60000 });
                 }}
@@ -292,7 +295,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs text-[var(--c-muted)]">
-                Within 0.9 miles of <strong className="text-[var(--c-ink)]">{data.location.label}</strong>
+                Within 0.9 miles of <strong className="text-[var(--c-ink)]">{niceAddress(data.location.label)}</strong>
                 {data.feedsOk && data.feedsOk.s311 === undefined && " · adding safety scores"}
               </div>
               <div className="flex flex-wrap items-center gap-2">

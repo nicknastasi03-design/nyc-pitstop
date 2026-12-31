@@ -18,7 +18,7 @@ export default function ErrorBoundary({
         onClick={reset}
         className="mt-6 rounded-lg nn-key px-4 py-2 text-[0.8125rem] font-semibold text-[var(--c-surface)]"
       >
-        Try Again
+        Try again
       </button>
     </div>
   );

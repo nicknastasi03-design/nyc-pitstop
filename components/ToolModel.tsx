@@ -3,7 +3,7 @@
 // The tool's 3D miniature and the small display on its control deck.
 // Source of truth: nycnow/shared/ToolModel.tsx, copied into each app by nycnow/shared/sync.sh.
 // The renders come from nycnow/shared/3d (node render.mjs <slug>) and ship in each app's public/caps.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 const FRAMES = 15;
 const REST = 7;
@@ -55,22 +55,12 @@ export default function ToolModel({ slug }: { slug: string }) {
   );
 }
 
-// Without a value the display shows New York time. It is set after load, so a prerendered page never shows an old one.
+// Without a value the display shows two dashes. It never shows a clock: this is where the answer goes.
 export function ToolLcd({ label, value, note, busy }: { label?: string; value?: string | number | null; note: string; busy?: boolean }) {
-  const [time, setTime] = useState("");
-  const idle = value === undefined || value === null;
-  useEffect(() => {
-    if (!idle) return;
-    const f = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
-    const set = () => setTime(f.format(new Date()));
-    const first = setTimeout(set, 0);
-    const every = setInterval(set, 15000);
-    return () => { clearTimeout(first); clearInterval(every); };
-  }, [idle]);
   return (
     <div className={`nn-lcd ${busy ? "is-busy" : ""}`}>
-      <span className="nn-lcd-l">{idle ? label || "New York" : label}</span>
-      <span className="nn-lcd-v">{idle ? time || "\u00a0" : value}</span>
+      {label && <span className="nn-lcd-l">{label}</span>}
+      <span className="nn-lcd-v">{value ?? "--"}</span>
       <span className="nn-lcd-n">{note}</span>
     </div>
   );
