@@ -18,7 +18,7 @@ export default function ToolModel({ slug }: { slug: string }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`/${slug}/caps/${slug}-free.webp?v=1`}
-        srcSet={`/${slug}/caps/${slug}-free-s.webp?v=1 ${Math.round(w * small)}w, /${slug}/caps/${slug}-free.webp?v=1 ${w}w`}
+        srcSet={`/${slug}/caps/${slug}-free-s.webp?v=2 ${Math.round(w * small)}w, /${slug}/caps/${slug}-free.webp?v=1 ${w}w`}
         sizes={`(min-width: 900px) ${Math.round(480 * wide)}px, (min-width: 600px) ${Math.round(380 * wide)}px, ${Math.round(310 * wide)}px`}
         width={w}
         height={h}
