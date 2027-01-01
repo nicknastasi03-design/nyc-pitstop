@@ -20,9 +20,9 @@ export const metadata: Metadata = {
     title: SITE.title,
     description: SITE.description,
     locale: "en_US",
-    images: [{ url: "https://nycnow.app/og.png", width: 1200, height: 630, alt: "NYC Now. What do you need right now? Free NYC tools by Drevic." }],
+    images: [{ url: "https://nycnow.app/og.png?v=3", width: 1200, height: 630, alt: "NYC Now. What do you need right now? Free NYC tools by Drevic." }],
   },
-  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description, images: ["https://nycnow.app/og.png"] },
+  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description, images: ["https://nycnow.app/og.png?v=3"] },
 };
 
 export const viewport: Viewport = { themeColor: "#94d4ff" };
