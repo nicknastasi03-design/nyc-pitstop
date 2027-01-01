@@ -64,7 +64,7 @@ export default function NycNowBar({ current }: { current: string }) {
       <script dangerouslySetInnerHTML={{ __html: STATS_SCRIPT }} />
       <div className="nn-top-in">
         <div className="nn-brand">
-          <a href={`${HUB}/?ref=${current}`} className="nn-home">
+          <a href={`${HUB}/`} className="nn-home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={MARK} width={30} height={30} alt="" />
             NYC Now
