@@ -17,8 +17,8 @@ export default function ToolModel({ slug }: { slug: string }) {
     <div aria-hidden="true" className="nn-model">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`/${slug}/caps/${slug}-free.webp?v=2`}
-        srcSet={`/${slug}/caps/${slug}-free-s.webp?v=3 ${Math.round(w * small)}w, /${slug}/caps/${slug}-free.webp?v=2 ${w}w`}
+        src={`/${slug}/caps/${slug}-free.webp?v=3`}
+        srcSet={`/${slug}/caps/${slug}-free-s.webp?v=4 ${Math.round(w * small)}w, /${slug}/caps/${slug}-free.webp?v=3 ${w}w`}
         sizes={`(min-width: 900px) ${Math.round(480 * wide)}px, (min-width: 600px) ${Math.round(380 * wide)}px, ${Math.round(310 * wide)}px`}
         width={w}
         height={h}
