@@ -243,7 +243,14 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
           <ToolModel slug="pitstop" />
           <div className="nn-deck" ref={answer}>
-            <ToolLcd label={label} value={value} note={note} busy={loading} />
+            <ToolLcd
+              label={label}
+              value={value}
+              note={note}
+              busy={loading}
+              // The place itself, never where the person is or how far they are from it.
+              share={error || listDown || !nearest ? null : { slug: "pitstop", title: showKiosks ? "Free Wi-Fi and phone charging" : "Public restroom", answer: nearest.name, notes: [showKiosks ? "A LinkNYC kiosk listed as live by the city." : "Listed as in service when this was checked. Hours can change, so check before a long walk."] }}
+            />
             <div className="nn-ctl">
               {error && <p role="alert" className="sr-only">{error}</p>}
               <form

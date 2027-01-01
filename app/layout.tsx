@@ -37,6 +37,7 @@ export default function RootLayout({
         {/* plain script, not next/script: the page-to-page move starts before first paint */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/pitstop/motion.js?v=5" />
+        <script src="/pitstop/share.js?v=1" defer />
       </head>
       <body
         data-cat="neighborhood"

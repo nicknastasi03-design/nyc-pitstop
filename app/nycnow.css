@@ -134,6 +134,8 @@ main > .nn-hero + * { margin-top: 0 !important; }
 .nn-lcd-n:empty { display: none; }
 .nn-lcd-l { order: 2; margin-top: 2px; max-width: 30rem; font-size: 1.0625rem; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
 .nn-lcd.is-busy .nn-lcd-v { opacity: .65; }
+.nn-share { order: 3; align-self: flex-start; display: inline-flex; align-items: center; gap: 9px; min-height: 48px; margin-top: 16px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--key); color: var(--on); box-shadow: 0 3px 0 var(--edge); font-size: 1rem; font-weight: 750; cursor: pointer; }
+.nn-share:active { transform: translateY(3px); box-shadow: none; }
 
 /* the object, on a flat shadow of its own ground */
 .nn-model { grid-area: stand; justify-self: center; position: relative; width: min(84%, 310px); aspect-ratio: 1.04; margin: 0 0 22px; }

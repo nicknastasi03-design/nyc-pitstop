@@ -29,13 +29,27 @@ export default function ToolModel({ slug }: { slug: string }) {
   );
 }
 
+// A picture to share, drawn by public/share.js (from nycnow/shared/share.js), which fills in the tool's name, colour, source and link.
+// Use either answer (words) or big and unit (a number). Never put in a plate, a ticket number or a GPS position.
+export type ShareCard = { slug: string; title: string; answer?: string; big?: string | number; unit?: string; notes: string[]; q?: string; head?: string; date?: string };
+
+const sharer = () =>
+  typeof window === "undefined" ? undefined : (window as unknown as { NYCShare?: { open(card: ShareCard): void } }).NYCShare;
+
 // The answer, in big type. Without a value it shows two dashes. It never shows a clock: this is where the answer goes.
-export function ToolLcd({ label, value, note, busy }: { label?: string; value?: string | number | null; note: string; busy?: boolean }) {
+// share: what the Share button puts on its picture. Leave it out for questions, loading and errors, and there is no button.
+export function ToolLcd({ label, value, note, busy, share }: { label?: string; value?: string | number | null; note: string; busy?: boolean; share?: ShareCard | null }) {
   return (
     <div className={`nn-lcd ${busy ? "is-busy" : ""}`}>
       {label && <span className="nn-lcd-l" data-motion-read="">{label}</span>}
       <span className="nn-lcd-v">{value ?? "--"}</span>
       <span className="nn-lcd-n" data-motion-read="">{note}</span>
+      {share && !busy && (
+        <button type="button" className="nn-share" onClick={() => sharer()?.open(share)}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11V2M5.5 5.2 9 1.8l3.5 3.4M3 9.5V16h12V9.5" /></svg>
+          {share.head ?? "Share this"}
+        </button>
+      )}
     </div>
   );
 }
